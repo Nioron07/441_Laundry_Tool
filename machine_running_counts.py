@@ -171,7 +171,7 @@ def running_counts(df: pd.DataFrame, cycle: dict, halls: list[str]):
     return pd.DataFrame(cols, index=index), first_event
 
 
-LAGS = (30, 60, 90)  # minutes-ago lag columns
+LAGS = (10, 30, 60, 90)  # minutes-ago lag columns
 
 
 def to_long(available: pd.DataFrame, halls: list[str], capacity: pd.DataFrame) -> pd.DataFrame:
