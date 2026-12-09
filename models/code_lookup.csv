@@ -1,0 +1,27 @@
+column,code,name
+day_of_week,0,Monday
+day_of_week,1,Tuesday
+day_of_week,2,Wednesday
+day_of_week,3,Thursday
+day_of_week,4,Friday
+day_of_week,5,Saturday
+day_of_week,6,Sunday
+hall,0,Allen
+hall,1,Bousfield
+hall,2,Busey-Evans
+hall,3,Clark Hall
+hall,4,Daniels
+hall,5,FAR
+hall,6,GG
+hall,7,Hopkins
+hall,8,ISR
+hall,9,LAR
+hall,10,Nugent
+hall,11,Orchard Downs
+hall,12,PAR
+hall,13,Scott
+hall,14,Sherman
+hall,15,Snyder
+hall,16,TVD
+hall,17,Wassaja
+hall,18,Weston

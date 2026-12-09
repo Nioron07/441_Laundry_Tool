@@ -1,0 +1,320 @@
+
+==== run started 2026-12-01 15:19:04 (split=day, device=cuda) ====
+split=day: train 2181321 rows / 364 days / 17 halls, test 626260 rows / 91 days / 17 halls
+test days 2025-08-01 .. 2026-10-25
+
+---- dtree_depth_20 (XGBRegressor, device=cuda) ----
+No prior data (number): washers
+    machines: MAE = 2.5428, RMSE = 4.3762, R2 = 0.8517
+No prior data (number): dryers
+    machines: MAE = 2.6827, RMSE = 4.6655, R2 = 0.8662
+No prior data (fraction): washers
+    machines: MAE = 2.5500, RMSE = 4.3931, R2 = 0.8505
+No prior data (fraction): dryers
+    machines: MAE = 2.6958, RMSE = 4.6932, R2 = 0.8646
+30m prior data (number): washers
+    machines: MAE = 2.0594, RMSE = 3.6179, R2 = 0.8986
+30m prior data (number): dryers
+    machines: MAE = 1.4760, RMSE = 2.6692, R2 = 0.9562
+30m prior data (fraction): washers
+    machines: MAE = 2.0736, RMSE = 3.6384, R2 = 0.8975
+30m prior data (fraction): dryers
+    machines: MAE = 1.4650, RMSE = 2.6138, R2 = 0.9580
+60m prior data (number): washers
+    machines: MAE = 1.9973, RMSE = 3.5061, R2 = 0.9048
+60m prior data (number): dryers
+    machines: MAE = 1.2523, RMSE = 2.2990, R2 = 0.9675
+60m prior data (fraction): washers
+    machines: MAE = 1.9968, RMSE = 3.5294, R2 = 0.9035
+60m prior data (fraction): dryers
+    machines: MAE = 1.2381, RMSE = 2.2532, R2 = 0.9688
+90m prior data (number): washers
+    machines: MAE = 1.9704, RMSE = 3.4925, R2 = 0.9055
+90m prior data (number): dryers
+    machines: MAE = 1.2111, RMSE = 2.2348, R2 = 0.9693
+90m prior data (fraction): washers
+    machines: MAE = 1.9560, RMSE = 3.4550, R2 = 0.9075
+90m prior data (fraction): dryers
+    machines: MAE = 1.1996, RMSE = 2.1977, R2 = 0.9703
+saved rmse_by_trial_gpu_day_dtree_depth_20.png
+
+---- dtree_depth_10 (XGBRegressor, device=cuda) ----
+No prior data (number): washers
+    machines: MAE = 1.9902, RMSE = 3.3130, R2 = 0.9150
+No prior data (number): dryers
+    machines: MAE = 2.1888, RMSE = 3.6046, R2 = 0.9201
+No prior data (fraction): washers
+    machines: MAE = 1.9846, RMSE = 3.2975, R2 = 0.9158
+No prior data (fraction): dryers
+    machines: MAE = 2.1179, RMSE = 3.5915, R2 = 0.9207
+30m prior data (number): washers
+    machines: MAE = 1.5194, RMSE = 2.6012, R2 = 0.9476
+30m prior data (number): dryers
+    machines: MAE = 1.1256, RMSE = 2.0053, R2 = 0.9753
+30m prior data (fraction): washers
+    machines: MAE = 1.5140, RMSE = 2.5849, R2 = 0.9482
+30m prior data (fraction): dryers
+    machines: MAE = 1.1026, RMSE = 1.9727, R2 = 0.9761
+60m prior data (number): washers
+    machines: MAE = 1.4955, RMSE = 2.6007, R2 = 0.9476
+60m prior data (number): dryers
+    machines: MAE = 1.0391, RMSE = 1.8425, R2 = 0.9791
+60m prior data (fraction): washers
+    machines: MAE = 1.5059, RMSE = 2.5809, R2 = 0.9484
+60m prior data (fraction): dryers
+    machines: MAE = 0.9975, RMSE = 1.8051, R2 = 0.9800
+90m prior data (number): washers
+    machines: MAE = 1.4920, RMSE = 2.6047, R2 = 0.9474
+90m prior data (number): dryers
+    machines: MAE = 1.0378, RMSE = 1.8518, R2 = 0.9789
+90m prior data (fraction): washers
+    machines: MAE = 1.4964, RMSE = 2.5806, R2 = 0.9484
+90m prior data (fraction): dryers
+    machines: MAE = 0.9870, RMSE = 1.7922, R2 = 0.9803
+saved rmse_by_trial_gpu_day_dtree_depth_10.png
+
+---- rf_n100_depth_20 (XGBRegressor, device=cpu) ----
+No prior data (number): washers
+    machines: MAE = 2.4002, RMSE = 4.1410, R2 = 0.8672
+No prior data (number): dryers
+    machines: MAE = 2.5502, RMSE = 4.4561, R2 = 0.8780
+No prior data (fraction): washers
+    machines: MAE = 2.4130, RMSE = 4.1634, R2 = 0.8657
+No prior data (fraction): dryers
+    machines: MAE = 2.5816, RMSE = 4.5109, R2 = 0.8749
+30m prior data (number): washers
+    machines: MAE = 1.7157, RMSE = 2.8547, R2 = 0.9369
+30m prior data (number): dryers
+    machines: MAE = 1.2045, RMSE = 2.1130, R2 = 0.9726
+30m prior data (fraction): washers
+    machines: MAE = 1.6977, RMSE = 2.8187, R2 = 0.9385
+30m prior data (fraction): dryers
+    machines: MAE = 1.1845, RMSE = 2.0770, R2 = 0.9735
+60m prior data (number): washers
+    machines: MAE = 1.6513, RMSE = 2.7665, R2 = 0.9407
+60m prior data (number): dryers
+    machines: MAE = 1.0106, RMSE = 1.8095, R2 = 0.9799
+60m prior data (fraction): washers
+    machines: MAE = 1.6060, RMSE = 2.6986, R2 = 0.9436
+60m prior data (fraction): dryers
+    machines: MAE = 0.9986, RMSE = 1.7834, R2 = 0.9805
+90m prior data (number): washers
+    machines: MAE = 1.5972, RMSE = 2.7036, R2 = 0.9434
+90m prior data (number): dryers
+    machines: MAE = 0.9633, RMSE = 1.7426, R2 = 0.9813
+90m prior data (fraction): washers
+    machines: MAE = 1.5698, RMSE = 2.6493, R2 = 0.9456
+90m prior data (fraction): dryers
+    machines: MAE = 0.9536, RMSE = 1.7059, R2 = 0.9821
+saved rmse_by_trial_gpu_day_rf_n100_depth_20.png
+
+---- rf_n100_depth_10 (XGBRegressor, device=cuda) ----
+No prior data (number): washers
+    machines: MAE = 1.9727, RMSE = 3.2691, R2 = 0.9172
+No prior data (number): dryers
+    machines: MAE = 2.1609, RMSE = 3.5729, R2 = 0.9215
+No prior data (fraction): washers
+    machines: MAE = 1.9726, RMSE = 3.2676, R2 = 0.9173
+No prior data (fraction): dryers
+    machines: MAE = 2.0907, RMSE = 3.5543, R2 = 0.9224
+30m prior data (number): washers
+    machines: MAE = 1.4960, RMSE = 2.5627, R2 = 0.9491
+30m prior data (number): dryers
+    machines: MAE = 1.1144, RMSE = 1.9791, R2 = 0.9759
+30m prior data (fraction): washers
+    machines: MAE = 1.4941, RMSE = 2.5385, R2 = 0.9501
+30m prior data (fraction): dryers
+    machines: MAE = 1.0967, RMSE = 1.9603, R2 = 0.9764
+60m prior data (number): washers
+    machines: MAE = 1.4765, RMSE = 2.5490, R2 = 0.9497
+60m prior data (number): dryers
+    machines: MAE = 1.0222, RMSE = 1.8074, R2 = 0.9799
+60m prior data (fraction): washers
+    machines: MAE = 1.4741, RMSE = 2.5246, R2 = 0.9506
+60m prior data (fraction): dryers
+    machines: MAE = 0.9790, RMSE = 1.7699, R2 = 0.9807
+90m prior data (number): washers
+    machines: MAE = 1.4689, RMSE = 2.5446, R2 = 0.9498
+90m prior data (number): dryers
+    machines: MAE = 1.0181, RMSE = 1.8056, R2 = 0.9800
+90m prior data (fraction): washers
+    machines: MAE = 1.4750, RMSE = 2.5223, R2 = 0.9507
+90m prior data (fraction): dryers
+    machines: MAE = 0.9592, RMSE = 1.7393, R2 = 0.9814
+saved rmse_by_trial_gpu_day_rf_n100_depth_10.png
+
+---- rf_n100_depth_5 (XGBRegressor, device=cuda) ----
+No prior data (number): washers
+    machines: MAE = 2.9669, RMSE = 4.0287, R2 = 0.8743
+No prior data (number): dryers
+    machines: MAE = 3.6389, RMSE = 4.9691, R2 = 0.8482
+No prior data (fraction): washers
+    machines: MAE = 2.3532, RMSE = 3.5776, R2 = 0.9009
+No prior data (fraction): dryers
+    machines: MAE = 2.6566, RMSE = 4.0309, R2 = 0.9001
+30m prior data (number): washers
+    machines: MAE = 1.6974, RMSE = 2.7407, R2 = 0.9418
+30m prior data (number): dryers
+    machines: MAE = 1.3447, RMSE = 2.2752, R2 = 0.9682
+30m prior data (fraction): washers
+    machines: MAE = 1.5569, RMSE = 2.6591, R2 = 0.9452
+30m prior data (fraction): dryers
+    machines: MAE = 1.1546, RMSE = 2.0523, R2 = 0.9741
+60m prior data (number): washers
+    machines: MAE = 1.7042, RMSE = 2.7457, R2 = 0.9416
+60m prior data (number): dryers
+    machines: MAE = 1.3088, RMSE = 2.1987, R2 = 0.9703
+60m prior data (fraction): washers
+    machines: MAE = 1.5612, RMSE = 2.6589, R2 = 0.9452
+60m prior data (fraction): dryers
+    machines: MAE = 1.1093, RMSE = 1.9690, R2 = 0.9762
+90m prior data (number): washers
+    machines: MAE = 1.5932, RMSE = 2.7297, R2 = 0.9423
+90m prior data (number): dryers
+    machines: MAE = 1.3088, RMSE = 2.1987, R2 = 0.9703
+90m prior data (fraction): washers
+    machines: MAE = 1.5600, RMSE = 2.6627, R2 = 0.9451
+90m prior data (fraction): dryers
+    machines: MAE = 1.1093, RMSE = 1.9690, R2 = 0.9762
+saved rmse_by_trial_gpu_day_rf_n100_depth_5.png
+
+---- rf_n250_depth_10 (XGBRegressor, device=cuda) ----
+No prior data (number): washers
+    machines: MAE = 1.9739, RMSE = 3.2739, R2 = 0.9170
+No prior data (number): dryers
+    machines: MAE = 2.1621, RMSE = 3.5742, R2 = 0.9215
+No prior data (fraction): washers
+    machines: MAE = 1.9715, RMSE = 3.2656, R2 = 0.9174
+No prior data (fraction): dryers
+    machines: MAE = 2.0910, RMSE = 3.5555, R2 = 0.9223
+30m prior data (number): washers
+    machines: MAE = 1.4954, RMSE = 2.5629, R2 = 0.9491
+30m prior data (number): dryers
+    machines: MAE = 1.1139, RMSE = 1.9788, R2 = 0.9759
+30m prior data (fraction): washers
+    machines: MAE = 1.4938, RMSE = 2.5375, R2 = 0.9501
+30m prior data (fraction): dryers
+    machines: MAE = 1.0964, RMSE = 1.9598, R2 = 0.9764
+60m prior data (number): washers
+    machines: MAE = 1.4768, RMSE = 2.5490, R2 = 0.9497
+60m prior data (number): dryers
+    machines: MAE = 1.0224, RMSE = 1.8074, R2 = 0.9799
+60m prior data (fraction): washers
+    machines: MAE = 1.4764, RMSE = 2.5240, R2 = 0.9507
+60m prior data (fraction): dryers
+    machines: MAE = 0.9781, RMSE = 1.7679, R2 = 0.9808
+90m prior data (number): washers
+    machines: MAE = 1.4689, RMSE = 2.5443, R2 = 0.9499
+90m prior data (number): dryers
+    machines: MAE = 1.0176, RMSE = 1.8046, R2 = 0.9800
+90m prior data (fraction): washers
+    machines: MAE = 1.4709, RMSE = 2.5211, R2 = 0.9508
+90m prior data (fraction): dryers
+    machines: MAE = 0.9587, RMSE = 1.7384, R2 = 0.9814
+saved rmse_by_trial_gpu_day_rf_n250_depth_10.png
+
+---- rf_n250_depth_5 (XGBRegressor, device=cuda) ----
+No prior data (number): washers
+    machines: MAE = 2.9669, RMSE = 4.0287, R2 = 0.8743
+No prior data (number): dryers
+    machines: MAE = 3.6389, RMSE = 4.9691, R2 = 0.8482
+No prior data (fraction): washers
+    machines: MAE = 2.3532, RMSE = 3.5776, R2 = 0.9009
+No prior data (fraction): dryers
+    machines: MAE = 2.6571, RMSE = 4.0315, R2 = 0.9001
+30m prior data (number): washers
+    machines: MAE = 1.6973, RMSE = 2.7409, R2 = 0.9418
+30m prior data (number): dryers
+    machines: MAE = 1.3563, RMSE = 2.2826, R2 = 0.9680
+30m prior data (fraction): washers
+    machines: MAE = 1.5565, RMSE = 2.6566, R2 = 0.9453
+30m prior data (fraction): dryers
+    machines: MAE = 1.1550, RMSE = 2.0531, R2 = 0.9741
+60m prior data (number): washers
+    machines: MAE = 1.7041, RMSE = 2.7459, R2 = 0.9416
+60m prior data (number): dryers
+    machines: MAE = 1.3187, RMSE = 2.2029, R2 = 0.9702
+60m prior data (fraction): washers
+    machines: MAE = 1.5612, RMSE = 2.6582, R2 = 0.9453
+60m prior data (fraction): dryers
+    machines: MAE = 1.1053, RMSE = 1.9632, R2 = 0.9763
+90m prior data (number): washers
+    machines: MAE = 1.6780, RMSE = 2.7404, R2 = 0.9418
+90m prior data (number): dryers
+    machines: MAE = 1.3187, RMSE = 2.2029, R2 = 0.9702
+90m prior data (fraction): washers
+    machines: MAE = 1.5576, RMSE = 2.6583, R2 = 0.9453
+90m prior data (fraction): dryers
+    machines: MAE = 1.1053, RMSE = 1.9632, R2 = 0.9763
+saved rmse_by_trial_gpu_day_rf_n250_depth_5.png
+
+---- rf_n500_depth_10 (XGBRegressor, device=cuda) ----
+No prior data (number): washers
+    machines: MAE = 1.9743, RMSE = 3.2724, R2 = 0.9170
+No prior data (number): dryers
+    machines: MAE = 2.1624, RMSE = 3.5741, R2 = 0.9215
+No prior data (fraction): washers
+    machines: MAE = 1.9711, RMSE = 3.2647, R2 = 0.9174
+No prior data (fraction): dryers
+    machines: MAE = 2.0923, RMSE = 3.5552, R2 = 0.9223
+30m prior data (number): washers
+    machines: MAE = 1.4949, RMSE = 2.5618, R2 = 0.9492
+30m prior data (number): dryers
+    machines: MAE = 1.1139, RMSE = 1.9787, R2 = 0.9759
+30m prior data (fraction): washers
+    machines: MAE = 1.4940, RMSE = 2.5374, R2 = 0.9501
+30m prior data (fraction): dryers
+    machines: MAE = 1.0962, RMSE = 1.9597, R2 = 0.9764
+60m prior data (number): washers
+    machines: MAE = 1.4767, RMSE = 2.5486, R2 = 0.9497
+60m prior data (number): dryers
+    machines: MAE = 1.0223, RMSE = 1.8075, R2 = 0.9799
+60m prior data (fraction): washers
+    machines: MAE = 1.4757, RMSE = 2.5230, R2 = 0.9507
+60m prior data (fraction): dryers
+    machines: MAE = 0.9786, RMSE = 1.7685, R2 = 0.9808
+90m prior data (number): washers
+    machines: MAE = 1.4693, RMSE = 2.5440, R2 = 0.9499
+90m prior data (number): dryers
+    machines: MAE = 1.0179, RMSE = 1.8048, R2 = 0.9800
+90m prior data (fraction): washers
+    machines: MAE = 1.4709, RMSE = 2.5211, R2 = 0.9508
+90m prior data (fraction): dryers
+    machines: MAE = 0.9592, RMSE = 1.7394, R2 = 0.9814
+saved rmse_by_trial_gpu_day_rf_n500_depth_10.png
+
+---- rf_n500_depth_5 (XGBRegressor, device=cuda) ----
+No prior data (number): washers
+    machines: MAE = 2.9669, RMSE = 4.0287, R2 = 0.8743
+No prior data (number): dryers
+    machines: MAE = 3.6389, RMSE = 4.9691, R2 = 0.8482
+No prior data (fraction): washers
+    machines: MAE = 2.3532, RMSE = 3.5776, R2 = 0.9009
+No prior data (fraction): dryers
+    machines: MAE = 2.6566, RMSE = 4.0309, R2 = 0.9001
+30m prior data (number): washers
+    machines: MAE = 1.6968, RMSE = 2.7414, R2 = 0.9418
+30m prior data (number): dryers
+    machines: MAE = 1.3563, RMSE = 2.2828, R2 = 0.9680
+30m prior data (fraction): washers
+    machines: MAE = 1.5563, RMSE = 2.6565, R2 = 0.9453
+30m prior data (fraction): dryers
+    machines: MAE = 1.1550, RMSE = 2.0531, R2 = 0.9741
+60m prior data (number): washers
+    machines: MAE = 1.7036, RMSE = 2.7465, R2 = 0.9416
+60m prior data (number): dryers
+    machines: MAE = 1.3186, RMSE = 2.2027, R2 = 0.9702
+60m prior data (fraction): washers
+    machines: MAE = 1.5610, RMSE = 2.6581, R2 = 0.9453
+60m prior data (fraction): dryers
+    machines: MAE = 1.1054, RMSE = 1.9639, R2 = 0.9763
+90m prior data (number): washers
+    machines: MAE = 1.6779, RMSE = 2.7404, R2 = 0.9418
+90m prior data (number): dryers
+    machines: MAE = 1.3186, RMSE = 2.2027, R2 = 0.9702
+90m prior data (fraction): washers
+    machines: MAE = 1.5577, RMSE = 2.6581, R2 = 0.9453
+90m prior data (fraction): dryers
+    machines: MAE = 1.1054, RMSE = 1.9639, R2 = 0.9763
+saved rmse_by_trial_gpu_day_rf_n500_depth_5.png
+==== run finished 2026-12-01 15:49:04 ====

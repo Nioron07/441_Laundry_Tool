@@ -1,0 +1,235 @@
+==== started 2026-12-01 19:59:04 (device=cuda) ====
+train 2181321 rows / 364 days (fit 309, validation 55 days), test 626260 rows / 91 days; 14 inputs, hall as a category, MAE objective
+
+================ washers (626260 test rows, 8022 busy at 20%) ================
+general regressor: 367 rounds (23s)
+    General alone                  MAE 0.7398  RMSE 1.5404  busy20 MAE 1.4888  busy20 RMSE 2.1389
+    Naive: 10 min ago              MAE 0.7672  RMSE 1.6401  busy20 MAE 1.1027  busy20 RMSE 1.8311
+
+---- washers, busy = 10% or fewer free (0.27% of training rows) ----
+classifier: 88 rounds, test average precision 0.5565; out-of-fold average precision on training days 0.5272
+routed model, validation days (busy20 = rows with <= 20% free):
+        t  fit rows  val rows  rounds   val MAE  busy20 RMSE
+     0.20      5896      1926     115    0.7924       2.3426
+     0.30      4339      1474      67    0.7924       2.3414
+     0.40      3423      1142      43    0.7923       2.3449
+     0.50      2649       922      77    0.7924       2.3486
+     0.60      1808       643      55    0.7923       2.3476
+     0.70      1189       389     109    0.7922       2.3470
+     0.80       652       215     190    0.7923       2.3476
+chosen: true-busy switch at 0.60, routed switch at 0.70 (routed model trained on 1504 rows, 75% of them truly busy at this level; 109 rounds)
+held-out test days:
+                                       MAE    RMSE  busy20MAE  busy20RMSE busy20bias   ownRMSE
+    General alone                   0.7398  1.5404     1.4888      2.1389     +1.445    1.9484
+    Switch, true-busy model         0.7398  1.5405     1.4844      2.1381     +1.404    1.9377
+    Switch, routed model            0.7398  1.5404     1.4920      2.1401     +1.442    1.9495
+    Soft blend, true-busy model     0.7398  1.5412     1.3777      2.0757     +1.258    1.7834
+(30s for this level; 0.9 min so far)
+
+---- washers, busy = 20% or fewer free (0.94% of training rows) ----
+classifier: 87 rounds, test average precision 0.6293; out-of-fold average precision on training days 0.5982
+routed model, validation days (busy20 = rows with <= 20% free):
+        t  fit rows  val rows  rounds   val MAE  busy20 RMSE
+     0.20     20336      7990      75    0.7928       2.3465
+     0.30     15943      6016      62    0.7928       2.3517
+     0.40     12974      4647      97    0.7926       2.3454
+     0.50      9337      3410      76    0.7926       2.3445
+     0.60      6268      2363      45    0.7924       2.3403
+     0.70      4033      1364      39    0.7923       2.3431
+     0.80      1374       553      76    0.7924       2.3488
+chosen: true-busy switch at 0.70, routed switch at 0.70 (routed model trained on 5027 rows, 82% of them truly busy at this level; 39 rounds)
+held-out test days:
+                                       MAE    RMSE  busy20MAE  busy20RMSE busy20bias   ownRMSE
+    General alone                   0.7398  1.5404     1.4888      2.1389     +1.445    2.1389
+    Switch, true-busy model         0.7396  1.5406     1.4557      2.1262     +1.374    2.1262
+    Switch, routed model            0.7399  1.5404     1.4953      2.1374     +1.445    2.1374
+    Soft blend, true-busy model     0.7400  1.5423     1.2216      1.9673     +1.140    1.9673
+(35s for this level; 1.5 min so far)
+
+---- washers, busy = 30% or fewer free (2.25% of training rows) ----
+classifier: 131 rounds, test average precision 0.7239; out-of-fold average precision on training days 0.6910
+routed model, validation days (busy20 = rows with <= 20% free):
+        t  fit rows  val rows  rounds   val MAE  busy20 RMSE
+     0.20     50456     16963      82    0.7933       2.3725
+     0.30     39006     13504      91    0.7930       2.3442
+     0.40     32329     11503      73    0.7925       2.3355
+     0.50     26740      9790      68    0.7924       2.3419
+     0.60     20309      7437      60    0.7926       2.3422
+     0.70     13768      4949      74    0.7925       2.3382
+     0.80      7440      2803      70    0.7925       2.3475
+chosen: true-busy switch at 0.85, routed switch at 0.50 (routed model trained on 36846 rows, 73% of them truly busy at this level; 68 rounds)
+held-out test days:
+                                       MAE    RMSE  busy20MAE  busy20RMSE busy20bias   ownRMSE
+    General alone                   0.7398  1.5404     1.4888      2.1389     +1.445    2.2346
+    Switch, true-busy model         0.7399  1.5405     1.4929      2.1404     +1.447    2.2350
+    Switch, routed model            0.7408  1.5410     1.5895      2.1602     +1.567    2.2313
+    Soft blend, true-busy model     0.7418  1.5445     1.2351      1.9134     +1.188    2.0433
+(46s for this level; 2.2 min so far)
+
+---- washers, busy = 40% or fewer free (4.68% of training rows) ----
+classifier: 169 rounds, test average precision 0.7874; out-of-fold average precision on training days 0.7659
+routed model, validation days (busy20 = rows with <= 20% free):
+        t  fit rows  val rows  rounds   val MAE  busy20 RMSE
+     0.20    115525     33536     157    0.7936       2.3862
+     0.30     91545     26700     134    0.7931       2.3813
+     0.40     76267     22645     112    0.7933       2.3642
+     0.50     64281     19513      99    0.7930       2.3593
+     0.60     52380     16247     108    0.7931       2.3592
+     0.70     39419     12484      91    0.7930       2.3521
+     0.80     25126      8287      87    0.7926       2.3459
+chosen: true-busy switch at 0.95, routed switch at 0.80 (routed model trained on 33530 rows, 90% of them truly busy at this level; 87 rounds)
+held-out test days:
+                                       MAE    RMSE  busy20MAE  busy20RMSE busy20bias   ownRMSE
+    General alone                   0.7398  1.5404     1.4888      2.1389     +1.445    2.2478
+    Switch, true-busy model         0.7401  1.5405     1.5145      2.1463     +1.472    2.2489
+    Switch, routed model            0.7408  1.5410     1.5740      2.1617     +1.544    2.2525
+    Soft blend, true-busy model     0.7459  1.5491     1.3513      1.9297     +1.305    2.0317
+(65s for this level; 3.3 min so far)
+
+---- washers, busy = 50% or fewer free (9.17% of training rows) ----
+classifier: 189 rounds, test average precision 0.8585; out-of-fold average precision on training days 0.8505
+routed model, validation days (busy20 = rows with <= 20% free):
+        t  fit rows  val rows  rounds   val MAE  busy20 RMSE
+     0.20    220219     60538     151    0.7944       2.3938
+     0.30    185149     51604     143    0.7937       2.3777
+     0.40    160507     45023     129    0.7937       2.3727
+     0.50    139906     39388     109    0.7931       2.3957
+     0.60    120472     34247     102    0.7939       2.3997
+     0.70     99010     28483     125    0.7935       2.3825
+     0.80     76122     21609     111    0.7934       2.3748
+chosen: true-busy switch at 0.95, routed switch at 0.50 (routed model trained on 180371 rows, 80% of them truly busy at this level; 109 rounds)
+held-out test days:
+                                       MAE    RMSE  busy20MAE  busy20RMSE busy20bias   ownRMSE
+    General alone                   0.7398  1.5404     1.4888      2.1389     +1.445    2.3124
+    Switch, true-busy model         0.7406  1.5408     1.5820      2.1755     +1.545    2.3155
+    Switch, routed model            0.7418  1.5419     1.6285      2.1885     +1.600    2.3051
+    Soft blend, true-busy model     0.7521  1.5539     1.4731      1.9982     +1.433    2.0882
+(76s for this level; 4.6 min so far)
+
+================ dryers (626260 test rows, 5607 busy at 20%) ================
+general regressor: 1862 rounds (52s)
+    General alone                  MAE 0.5934  RMSE 1.1993  busy20 MAE 1.5630  busy20 RMSE 1.9293
+    Naive: 10 min ago              MAE 0.6936  RMSE 1.4474  busy20 MAE 1.3003  busy20 RMSE 1.8160
+
+---- dryers, busy = 10% or fewer free (0.20% of training rows) ----
+classifier: 135 rounds, test average precision 0.4884; out-of-fold average precision on training days 0.4081
+routed model, validation days (busy20 = rows with <= 20% free):
+        t  fit rows  val rows  rounds   val MAE  busy20 RMSE
+     0.20      4916      1927     183    0.6215       1.9537
+     0.30      3069      1138      66    0.6213       1.9533
+     0.40      1956       648      27    0.6213       1.9529
+     0.50      1180       380      23    0.6212       1.9529
+     0.60       670       195       1    0.6212       1.9560
+     0.70       381        96       2    0.6213       1.9580
+     0.80       174        46   (too few rows, skipped)
+chosen: true-busy switch at 0.55, routed switch at 0.50 (routed model trained on 1294 rows, 60% of them truly busy at this level; 23 rounds)
+held-out test days:
+                                       MAE    RMSE  busy20MAE  busy20RMSE busy20bias   ownRMSE
+    General alone                   0.5934  1.1993     1.5630      1.9293     +1.528    1.9639
+    Switch, true-busy model         0.5934  1.1993     1.5568      1.9249     +1.502    1.9457
+    Switch, routed model            0.5934  1.1994     1.5568      1.9249     +1.513    1.9503
+    Soft blend, true-busy model     0.5931  1.1992     1.4159      1.8328     +1.322    1.7874
+(29s for this level; 5.9 min so far)
+
+---- dryers, busy = 20% or fewer free (0.64% of training rows) ----
+classifier: 167 rounds, test average precision 0.6294; out-of-fold average precision on training days 0.5676
+routed model, validation days (busy20 = rows with <= 20% free):
+        t  fit rows  val rows  rounds   val MAE  busy20 RMSE
+     0.20     14825      5774     143    0.6217       1.9680
+     0.30     11027      4353     151    0.6217       1.9574
+     0.40      8259      3168     222    0.6213       1.9451
+     0.50      5987      2252     136    0.6213       1.9458
+     0.60      3991      1385     107    0.6213       1.9577
+     0.70      2462       809     114    0.6213       1.9577
+     0.80      1222       390      13    0.6213       1.9554
+chosen: true-busy switch at 0.80, routed switch at 0.80 (routed model trained on 1468 rows, 88% of them truly busy at this level; 13 rounds)
+held-out test days:
+                                       MAE    RMSE  busy20MAE  busy20RMSE busy20bias   ownRMSE
+    General alone                   0.5934  1.1993     1.5630      1.9293     +1.528    1.9293
+    Switch, true-busy model         0.5934  1.1994     1.5616      1.9285     +1.522    1.9285
+    Switch, routed model            0.5934  1.1994     1.5602      1.9270     +1.514    1.9270
+    Soft blend, true-busy model     0.5933  1.1994     1.2568      1.6886     +1.195    1.6886
+(42s for this level; 6.6 min so far)
+
+---- dryers, busy = 30% or fewer free (1.78% of training rows) ----
+classifier: 226 rounds, test average precision 0.7388; out-of-fold average precision on training days 0.7189
+routed model, validation days (busy20 = rows with <= 20% free):
+        t  fit rows  val rows  rounds   val MAE  busy20 RMSE
+     0.20     44185     15239     210    0.6216       1.9729
+     0.30     35042     12184     155    0.6214       1.9699
+     0.40     28099      9864      96    0.6214       1.9379
+     0.50     22344      7944     139    0.6209       1.9385
+     0.60     16805      6188     121    0.6215       1.9351
+     0.70     11752      4276     177    0.6214       1.9475
+     0.80      6521      2492     107    0.6214       1.9514
+chosen: true-busy switch at 0.95, routed switch at 0.50 (routed model trained on 30417 rows, 72% of them truly busy at this level; 139 rounds)
+held-out test days:
+                                       MAE    RMSE  busy20MAE  busy20RMSE busy20bias   ownRMSE
+    General alone                   0.5934  1.1993     1.5630      1.9293     +1.528    1.8616
+    Switch, true-busy model         0.5935  1.1993     1.5720      1.9326     +1.546    1.8628
+    Switch, routed model            0.5937  1.1995     1.5882      1.9344     +1.562    1.8523
+    Soft blend, true-busy model     0.5949  1.2018     1.2772      1.6469     +1.249    1.6164
+(55s for this level; 7.6 min so far)
+
+---- dryers, busy = 40% or fewer free (4.13% of training rows) ----
+classifier: 199 rounds, test average precision 0.8471; out-of-fold average precision on training days 0.8426
+routed model, validation days (busy20 = rows with <= 20% free):
+        t  fit rows  val rows  rounds   val MAE  busy20 RMSE
+     0.20    101945     29385     306    0.6214       1.9782
+     0.30     86289     25300     314    0.6217       1.9713
+     0.40     74087     22174     265    0.6214       1.9560
+     0.50     63319     19220     246    0.6213       1.9720
+     0.60     53119     16421     218    0.6213       1.9780
+     0.70     42847     13352     140    0.6214       1.9896
+     0.80     31732      9891     162    0.6213       1.9734
+chosen: true-busy switch at 0.85, routed switch at 0.50 (routed model trained on 82910 rows, 78% of them truly busy at this level; 246 rounds)
+held-out test days:
+                                       MAE    RMSE  busy20MAE  busy20RMSE busy20bias   ownRMSE
+    General alone                   0.5934  1.1993     1.5630      1.9293     +1.528    1.8112
+    Switch, true-busy model         0.5934  1.1994     1.5361      1.9072     +1.507    1.8062
+    Switch, routed model            0.5938  1.1998     1.6005      1.9513     +1.572    1.8023
+    Soft blend, true-busy model     0.5972  1.2059     1.4150      1.7478     +1.386    1.5990
+(61s for this level; 8.6 min so far)
+
+---- dryers, busy = 50% or fewer free (8.94% of training rows) ----
+classifier: 301 rounds, test average precision 0.9288; out-of-fold average precision on training days 0.9300
+routed model, validation days (busy20 = rows with <= 20% free):
+        t  fit rows  val rows  rounds   val MAE  busy20 RMSE
+     0.20    199085     55144     391    0.6216       1.9693
+     0.30    180349     49892     309    0.6216       1.9739
+     0.40    165067     45350     386    0.6218       1.9776
+     0.50    150694     41370     317    0.6214       1.9768
+     0.60    136167     37640     287    0.6218       1.9948
+     0.70    120668     33661     301    0.6216       1.9780
+     0.80    102670     29041     315    0.6216       1.9550
+chosen: true-busy switch at 0.90, routed switch at 0.50 (routed model trained on 192127 rows, 85% of them truly busy at this level; 317 rounds)
+held-out test days:
+                                       MAE    RMSE  busy20MAE  busy20RMSE busy20bias   ownRMSE
+    General alone                   0.5934  1.1993     1.5630      1.9293     +1.528    1.7514
+    Switch, true-busy model         0.5935  1.1997     1.5746      1.9332     +1.542    1.7479
+    Switch, routed model            0.5937  1.1997     1.5787      1.9388     +1.546    1.7424
+    Soft blend, true-busy model     0.6006  1.2104     1.5613      1.9090     +1.529    1.6123
+(88s for this level; 10.0 min so far)
+
+summary, held-out test days (busy20 = rows with <= 20% free, the same rows at every level)
+
+washers: general alone MAE 0.7398, busy20 RMSE 2.1389 | naive MAE 0.7672, busy20 RMSE 1.8311
+     level | true-busy switch           | routed switch              | soft blend (true-busy)    
+           | MAE    busy20RMSE          | MAE    busy20RMSE          | MAE    busy20RMSE         
+       10% | 0.7398  2.1381             | 0.7398  2.1401             | 0.7398  2.0757            
+       20% | 0.7396  2.1262             | 0.7399  2.1374             | 0.7400  1.9673            
+       30% | 0.7399  2.1404             | 0.7408  2.1602             | 0.7418  1.9134            
+       40% | 0.7401  2.1463             | 0.7408  2.1617             | 0.7459  1.9297            
+       50% | 0.7406  2.1755             | 0.7418  2.1885             | 0.7521  1.9982            
+
+dryers: general alone MAE 0.5934, busy20 RMSE 1.9293 | naive MAE 0.6936, busy20 RMSE 1.8160
+     level | true-busy switch           | routed switch              | soft blend (true-busy)    
+           | MAE    busy20RMSE          | MAE    busy20RMSE          | MAE    busy20RMSE         
+       10% | 0.5934  1.9249             | 0.5934  1.9249             | 0.5931  1.8328            
+       20% | 0.5934  1.9285             | 0.5934  1.9270             | 0.5933  1.6886            
+       30% | 0.5935  1.9326             | 0.5937  1.9344             | 0.5949  1.6469            
+       40% | 0.5934  1.9072             | 0.5938  1.9513             | 0.5972  1.7478            
+       50% | 0.5935  1.9332             | 0.5937  1.9388             | 0.6006  1.9090            
+
+saved busy_routing output\busy_routing.png
+==== finished 2026-12-01 20:09:14 ====

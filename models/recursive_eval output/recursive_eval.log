@@ -1,0 +1,68 @@
+==== started 2026-12-02 16:43:39 ====
+91 test days -> 9997 forecasts with 90 minutes of real history (25584 dropped); up to 143 steps of 10 minutes
+    Old recursive general                    6s
+    Old recursive blend                      8s
+    General + typical inputs                 8s
+    Stacked, iteration 1                     9s
+    Stacked, iteration 2                     10s
+    Stacked, iteration 3                     10s
+    Stacked, iteration 4                     10s
+    Stacked, iteration 5                     8s
+    Stacked, iteration 6                     7s
+    Stacked, chosen (washers it. 6, dryers it. 6) 7s
+
+---- washers: MAE (machines) by horizon; bias in brackets (+ = too optimistic) ----
+                                                     10 min         30 min            1 h            2 h            3 h            6 h           12 h       all
+    Old recursive general                     0.731 (+0.07)  1.421 (+0.32)  1.706 (+0.44)  1.834 (+0.52)  1.971 (+0.59)  2.549 (+1.08)  3.378 (+2.64)     2.669
+    Old recursive blend                       0.735 (+0.03)  1.432 (+0.24)  1.728 (+0.35)  1.853 (+0.43)  1.994 (+0.50)  2.573 (+1.03)  3.396 (+2.60)     2.687
+    General + typical inputs                  0.727 (+0.06)  1.409 (+0.31)  1.693 (+0.42)  1.806 (+0.50)  1.928 (+0.56)  2.458 (+1.04)  3.217 (+2.48)     2.546
+    Stacked, iteration 1                      0.849 (-0.02)  1.518 (-0.02)  1.877 (-0.18)  2.082 (-0.51)  2.230 (-0.78)  2.937 (-1.82)  4.859 (-3.64)     3.431
+    Stacked, iteration 2                      0.840 (+0.02)  1.397 (+0.24)  1.587 (+0.37)  1.613 (+0.39)  1.653 (+0.40)  1.865 (+0.45)  2.580 (+0.71)     2.063
+    Stacked, iteration 3                      0.816 (+0.03)  1.378 (+0.22)  1.568 (+0.33)  1.598 (+0.34)  1.630 (+0.35)  1.802 (+0.52)  2.468 (+0.72)     1.997
+    Stacked, iteration 4                      0.806 (+0.03)  1.374 (+0.21)  1.572 (+0.32)  1.591 (+0.35)  1.612 (+0.36)  1.775 (+0.55)  2.434 (+0.71)     1.975
+    Stacked, iteration 5                      0.795 (+0.04)  1.372 (+0.22)  1.569 (+0.31)  1.596 (+0.35)  1.606 (+0.36)  1.759 (+0.53)  2.415 (+0.67)     1.962
+    Stacked, iteration 6                      0.792 (+0.05)  1.365 (+0.22)  1.564 (+0.31)  1.586 (+0.36)  1.599 (+0.36)  1.744 (+0.48)  2.406 (+0.57)     1.953
+    Stacked, chosen (washers it. 6, dryers it. 6)  0.792 (+0.05)  1.365 (+0.22)  1.564 (+0.31)  1.586 (+0.36)  1.599 (+0.36)  1.744 (+0.48)  2.406 (+0.57)     1.953
+    Flat (last value)                         0.762 (-0.03)  1.589 (+0.03)  2.002 (+0.00)  2.192 (-0.01)  2.416 (-0.01)  3.247 (+0.28)  3.798 (+1.58)     3.048
+    Typical day                               2.600 (+1.06)  2.648 (+1.12)  2.625 (+1.11)  2.571 (+1.09)  2.494 (+1.05)  2.429 (+0.94)  3.348 (+1.13)     2.952
+    Old recursive general                    worse than the typical day from: 330 min
+    Old recursive blend                      worse than the typical day from: 330 min
+    General + typical inputs                 worse than the typical day from: 360 min
+    Stacked, iteration 1                     worse than the typical day from: 240 min
+    Stacked, iteration 2                     worse than the typical day from: never
+    Stacked, iteration 3                     worse than the typical day from: never
+    Stacked, iteration 4                     worse than the typical day from: never
+    Stacked, iteration 5                     worse than the typical day from: never
+    Stacked, iteration 6                     worse than the typical day from: never
+    Stacked, chosen (washers it. 6, dryers it. 6) worse than the typical day from: never
+    forecasts per horizon: 10m 9997, 30m 9997, 1h 9997, 2h 9562, 3h 9127, 6h 7822, 12h 5212
+
+---- dryers: MAE (machines) by horizon; bias in brackets (+ = too optimistic) ----
+                                                     10 min         30 min            1 h            2 h            3 h            6 h           12 h       all
+    Old recursive general                     0.600 (+0.01)  0.916 (+0.10)  1.291 (+0.40)  1.786 (+0.63)  2.048 (+0.70)  2.835 (+1.11)  3.791 (+2.62)     2.857
+    Old recursive blend                       0.602 (-0.01)  0.925 (+0.05)  1.313 (+0.30)  1.816 (+0.51)  2.079 (+0.58)  2.864 (+1.03)  3.827 (+2.57)     2.881
+    General + typical inputs                  0.596 (+0.02)  0.910 (+0.10)  1.279 (+0.39)  1.759 (+0.61)  1.999 (+0.66)  2.721 (+1.05)  3.618 (+2.49)     2.713
+    Stacked, iteration 1                      0.666 (-0.00)  1.018 (-0.03)  1.513 (-0.23)  1.997 (-0.46)  2.204 (-0.69)  3.107 (-1.82)  5.039 (-3.92)     3.537
+    Stacked, iteration 2                      0.658 (+0.02)  1.005 (+0.12)  1.416 (+0.28)  1.646 (+0.43)  1.697 (+0.46)  1.920 (+0.52)  2.503 (+0.66)     2.034
+    Stacked, iteration 3                      0.644 (+0.00)  0.989 (+0.08)  1.395 (+0.24)  1.626 (+0.37)  1.684 (+0.39)  1.829 (+0.58)  2.322 (+0.69)     1.939
+    Stacked, iteration 4                      0.642 (+0.01)  0.978 (+0.09)  1.359 (+0.23)  1.613 (+0.34)  1.668 (+0.38)  1.807 (+0.58)  2.296 (+0.69)     1.921
+    Stacked, iteration 5                      0.637 (+0.00)  0.975 (+0.07)  1.357 (+0.22)  1.617 (+0.33)  1.672 (+0.35)  1.794 (+0.54)  2.293 (+0.64)     1.917
+    Stacked, iteration 6                      0.632 (-0.01)  0.960 (+0.05)  1.330 (+0.19)  1.603 (+0.29)  1.663 (+0.32)  1.791 (+0.49)  2.324 (+0.52)     1.918
+    Stacked, chosen (washers it. 6, dryers it. 6)  0.632 (-0.01)  0.960 (+0.05)  1.330 (+0.19)  1.603 (+0.29)  1.663 (+0.32)  1.791 (+0.49)  2.324 (+0.52)     1.918
+    Flat (last value)                         0.699 (-0.00)  1.386 (-0.00)  2.079 (+0.02)  2.278 (+0.05)  2.612 (+0.05)  3.686 (+0.18)  4.206 (+1.13)     3.332
+    Typical day                               2.969 (+1.05)  2.958 (+1.05)  2.992 (+1.06)  2.949 (+1.07)  2.879 (+1.05)  2.685 (+0.95)  3.482 (+0.98)     3.234
+    Old recursive general                    worse than the typical day from: 350 min
+    Old recursive blend                      worse than the typical day from: 330 min
+    General + typical inputs                 worse than the typical day from: 360 min
+    Stacked, iteration 1                     worse than the typical day from: 300 min
+    Stacked, iteration 2                     worse than the typical day from: never
+    Stacked, iteration 3                     worse than the typical day from: never
+    Stacked, iteration 4                     worse than the typical day from: never
+    Stacked, iteration 5                     worse than the typical day from: never
+    Stacked, iteration 6                     worse than the typical day from: never
+    Stacked, chosen (washers it. 6, dryers it. 6) worse than the typical day from: never
+    forecasts per horizon: 10m 9997, 30m 9997, 1h 9997, 2h 9562, 3h 9127, 6h 7822, 12h 5212
+
+saved recursive_eval output\mae_by_horizon.png
+saved recursive_eval output\bias_by_horizon.png
+==== finished 2026-12-02 16:45:18 ====

@@ -1,0 +1,14 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Generated datasets - too large for GitHub (>100 MB).
+# Rebuild with:  python machine_running_counts.py   (then copy into models/)
+#                cd models && python build_dataset_v2.py
+machine_counts_per_minute.csv
+machine_counts_per_minute_v2.csv
+
+# Quick-check runs (--smoke); results are meaningless
+*smoke output/

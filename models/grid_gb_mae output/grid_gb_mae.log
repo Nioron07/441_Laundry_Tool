@@ -1,0 +1,70 @@
+==== MAE grid search started 2026-12-01 20:17:22 (device=cuda) ====
+train 2181321 rows / 364 days, test 626260 rows / 91 days, 14 inputs (hall as a category)
+stage 1: 36 combinations x 3 folds x 2 targets = 216 fits (early stop after 50 rounds without improvement, max 5000); then stage 2 + previous settings
+    max_depth          [6, 8, 10]
+    learning_rate      [0.1]
+    min_child_weight   [1, 100, 1000]
+    subsample          [0.5, 0.8]
+    colsample_bynode   [0.5, 0.8]
+
+---- washers ----
+    6/36 combinations, 1.9 min (about 9 min left for washers)
+    12/36 combinations, 3.8 min (about 8 min left for washers)
+    18/36 combinations, 7.8 min (about 8 min left for washers)
+    24/36 combinations, 9.5 min (about 5 min left for washers)
+    30/36 combinations, 11.7 min (about 2 min left for washers)
+    36/36 combinations, 16.3 min (about 0 min left for washers)
+stage 1, top 10 by CV MAE (machines):
+ colsample_bynode  learning_rate  max_depth  min_child_weight  subsample  cv_mae  cv_mae_std  cv_rmse  rounds  fit_s
+           0.8000         0.1000          6              1000     0.5000  0.7408      0.0029   1.5655     329 6.5297
+           0.8000         0.1000          6               100     0.5000  0.7411      0.0032   1.5662     308 6.0979
+           0.8000         0.1000          6              1000     0.8000  0.7412      0.0029   1.5667     297 5.4935
+           0.8000         0.1000          6               100     0.8000  0.7415      0.0032   1.5662     344 7.1982
+           0.5000         0.1000          6              1000     0.8000  0.7418      0.0032   1.5652     414 6.8634
+           0.8000         0.1000          6                 1     0.5000  0.7418      0.0028   1.5678     235 4.5073
+           0.8000         0.1000          6                 1     0.8000  0.7419      0.0029   1.5672     259 4.9078
+           0.5000         0.1000          6              1000     0.5000  0.7420      0.0031   1.5665     380 6.4510
+           0.5000         0.1000          6               100     0.8000  0.7421      0.0030   1.5654     396 6.2878
+           0.5000         0.1000          6               100     0.5000  0.7424      0.0030   1.5669     326 5.7766
+2: stage-1 winner at lr 0.05               CV MAE 0.7405 (+/- 0.0031), 675 rounds, 13s per fold
+previous (grid_gb, squared-error tuned)    CV MAE 0.7432 (+/- 0.0028), 320 rounds, 14s per fold
+best (2: stage-1 winner at lr 0.05): {'max_depth': 6, 'learning_rate': 0.05, 'min_child_weight': 1000, 'subsample': 0.5, 'colsample_bynode': 0.8}, 675 rounds
+held-out test days (626260 rows, 8022 with <= 20% free):
+                             MAE    RMSE   exact  within1 busy20MAE busy20RMSE  rounds   fit s
+    Tuned for MAE         0.7376  1.5413   65.3%    81.1%    1.4212     2.0926     675    12.8
+    Previous settings     0.7400  1.5410   65.0%    81.1%    1.4925     2.1404     320    12.9
+    Naive: 10 min ago     0.7672  1.6401   66.4%    80.3%    1.1027     1.8311       0     nan
+
+---- dryers ----
+    6/36 combinations, 6.9 min (about 34 min left for dryers)
+    12/36 combinations, 11.0 min (about 22 min left for dryers)
+    18/36 combinations, 16.6 min (about 17 min left for dryers)
+    24/36 combinations, 20.6 min (about 10 min left for dryers)
+    30/36 combinations, 24.3 min (about 5 min left for dryers)
+    36/36 combinations, 29.9 min (about 0 min left for dryers)
+stage 1, top 10 by CV MAE (machines):
+ colsample_bynode  learning_rate  max_depth  min_child_weight  subsample  cv_mae  cv_mae_std  cv_rmse  rounds   fit_s
+           0.8000         0.1000          6              1000     0.8000  0.5861      0.0022   1.2008     905 15.8556
+           0.8000         0.1000          6              1000     0.5000  0.5869      0.0021   1.2009     878 15.8978
+           0.8000         0.1000          6               100     0.8000  0.5870      0.0024   1.2020     780 13.1512
+           0.8000         0.1000          8              1000     0.5000  0.5872      0.0019   1.2018     349 13.2436
+           0.8000         0.1000          6               100     0.5000  0.5876      0.0024   1.2020     768 12.8542
+           0.8000         0.1000          8              1000     0.8000  0.5876      0.0021   1.2027     371 12.4142
+           0.5000         0.1000          6              1000     0.8000  0.5878      0.0019   1.2019     886 18.1203
+           0.8000         0.1000          6                 1     0.8000  0.5880      0.0027   1.2030     672 12.4770
+           0.5000         0.1000          8              1000     0.5000  0.5881      0.0023   1.2010     424 13.8829
+           0.5000         0.1000          6              1000     0.5000  0.5881      0.0022   1.2020    1055 27.6814
+2: stage-1 winner at lr 0.05               CV MAE 0.5858 (+/- 0.0023), 1754 rounds, 30s per fold
+previous (grid_gb, squared-error tuned)    CV MAE 0.5871 (+/- 0.0021), 1756 rounds, 34s per fold
+best (2: stage-1 winner at lr 0.05): {'max_depth': 6, 'learning_rate': 0.05, 'min_child_weight': 1000, 'subsample': 0.8, 'colsample_bynode': 0.8}, 1754 rounds
+held-out test days (626260 rows, 5607 with <= 20% free):
+                             MAE    RMSE   exact  within1 busy20MAE busy20RMSE  rounds   fit s
+    Tuned for MAE         0.5916  1.1978   65.5%    85.5%    1.5488     1.9179    1754    32.7
+    Previous settings     0.5938  1.1997   65.3%    85.4%    1.5581     1.9264    1756    32.6
+    Naive: 10 min ago     0.6936  1.4474   65.8%    82.2%    1.3003     1.8160       0     nan
+
+saved best settings per target to grid_gb_mae output\best_params.json
+total search time 52.3 min
+saved grid_gb_mae output\test_mae_vs_previous.png
+saved grid_gb_mae output\cv_top10_settings.png
+==== finished 2026-12-01 21:09:47 ====

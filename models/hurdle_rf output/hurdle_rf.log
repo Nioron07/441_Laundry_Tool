@@ -1,0 +1,29 @@
+==== started 2026-12-01 16:25:51 (device=cuda) ====
+train 2181321 rows / 364 days, test 626260 rows / 91 days, 12 features, 100 trees per forest
+
+---- washers (tuned: {'colsample_bynode': 0.5, 'subsample': 0.1, 'min_child_weight': 1}) ----
+stage 1: 47.7% of training rows changed vs 30 min ago (test 49.0%); AUC 0.925, accuracy at P>0.5: 0.871, predicted change on 53.7% of rows
+stage 2, on rows that really changed: change-size RMSE 3.429 machines (predicting no change: 4.177), direction right 61.4%
+busy rows (<= 20% free): 8022 of 626260 (1.3%)
+                         RMSE      MAE     bias   busy RMSE   busy bias
+Single forest          2.5091   1.4701  -0.0094      4.6246     +4.0841
+Hurdle: expected       2.5106   1.4612  -0.0010      4.5893     +4.0052
+Hurdle: hard gate      2.5295   1.4529  +0.0385      4.7126     +4.2120
+Naive: 30 min ago      2.9229   1.6053  +0.0045      4.0427     +2.7881
+
+---- dryers (tuned: {'colsample_bynode': 0.5, 'subsample': 0.3, 'min_child_weight': 1}) ----
+stage 1: 47.1% of training rows changed vs 30 min ago (test 48.7%); AUC 0.937, accuracy at P>0.5: 0.884, predicted change on 55.3% of rows
+stage 2, on rows that really changed: change-size RMSE 2.280 machines (predicting no change: 3.649), direction right 76.9%
+busy rows (<= 20% free): 5607 of 626260 (0.9%)
+                         RMSE      MAE     bias   busy RMSE   busy bias
+Single forest          1.7053   0.9435  +0.0248      2.9678     +2.6330
+Hurdle: expected       1.6996   0.9424  +0.0139      2.8895     +2.4869
+Hurdle: hard gate      1.7047   0.9339  +0.0161      2.8855     +2.5222
+Naive: 30 min ago      2.5470   1.4028  +0.0073      3.2624     +2.2582
+
+bias = mean(predicted - actual) in machines; positive = too optimistic
+
+saved hurdle_rf output\rmse_all_vs_busy.png
+saved hurdle_rf output\bias_by_hour.png
+saved hurdle_rf output\example_day_Snyder_2026-10-04.png
+==== finished 2026-12-01 16:26:52 ====

@@ -1,0 +1,33 @@
+==== started 2026-12-01 21:10:20 (device=cuda) ====
+settings from grid_gb_mae output\best_params.json
+    washers  {'max_depth': 6, 'learning_rate': 0.05, 'min_child_weight': 1000, 'subsample': 0.5, 'colsample_bynode': 0.8, 'n_estimators': 675}
+    dryers   {'max_depth': 6, 'learning_rate': 0.05, 'min_child_weight': 1000, 'subsample': 0.8, 'colsample_bynode': 0.8, 'n_estimators': 1754}
+train 2181321 rows / 364 days (fit 309, validation 55 days), test 626260 rows / 91 days
+
+---- washers (busy = <= 30% free on 2.25% of training rows) ----
+general regressor: 675 rounds (12s)
+busy classifier: 131 rounds; busy regressor: 194 rounds on 49081 busy training rows
+classifier on test days: AUC 0.9851, average precision 0.7239
+held-out test days (626260 rows; 8022 with <= 20% free, 17327 with <= 30% free):
+                             MAE    RMSE    bias   exact  within1  busy20MAE  busy20RMSE  busy20bias  busy30RMSE
+    Tuned GB (general)    0.7376  1.5413  +0.112   65.3%    81.1%     1.4212      2.0926      +1.369      2.2082
+    Soft blend            0.7400  1.5463  +0.080   65.3%    81.0%     1.1865      1.8826      +1.116      2.0360
+    Naive: 10 min ago     0.7672  1.6401  +0.001   66.4%    80.3%     1.1027      1.8311      +0.938      1.9990
+
+---- dryers (busy = <= 30% free on 1.78% of training rows) ----
+general regressor: 1754 rounds (34s)
+busy classifier: 226 rounds; busy regressor: 187 rounds on 38898 busy training rows
+classifier on test days: AUC 0.9919, average precision 0.7388
+held-out test days (626260 rows; 5607 with <= 20% free, 13011 with <= 30% free):
+                             MAE    RMSE    bias   exact  within1  busy20MAE  busy20RMSE  busy20bias  busy30RMSE
+    Tuned GB (general)    0.5916  1.1978  +0.060   65.5%    85.5%     1.5488      1.9179      +1.506      1.8516
+    Soft blend            0.5931  1.2005  +0.038   65.4%    85.4%     1.2611      1.6349      +1.223      1.6123
+    Naive: 10 min ago     0.6936  1.4474  +0.002   65.8%    82.2%     1.3003      1.8160      +0.998      1.9296
+
+bias = mean(predicted - actual), machines; positive = too optimistic
+exact / within1 = share of rows predicted exactly / within 1 machine
+models saved to blend_gb output\models
+
+saved blend_gb output\test_metrics.png
+saved blend_gb output\example_day_Snyder_2026-10-04.png
+==== finished 2026-12-01 21:11:41 ====
