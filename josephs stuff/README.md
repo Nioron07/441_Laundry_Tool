@@ -87,6 +87,12 @@ Each point gives the choice, the reason, and the evidence. "Forced" means the mo
   - *Evidence:* AutoGluon would add about 60 packages, force an older pandas, and declares support only up to Python 3.13. This project runs on 3.14.
 - **Not yet tested:** no fine-tuning run has been made. Memory use and speed at a long history on a 12 GB GPU are unknown.
 
+## Important: a gap in Bousfield's washer data
+
+Bousfield has almost no washer starts from about Aug 24 to Sep 27, 2026. The raw export has 1 washer start in those five weeks, against 93 to 165 dryer starts a week and 475 to 844 washer starts a week in October. The same weeks of 2025 were among the busiest. This looks like missing data, and it covers 24 fit, 4 validation and 7 test days.
+
+We are proceeding as originally planned given the time constraints: Bousfield stays the SARIMA hall, no days are removed or treated specially, and the split, training and scoring are unchanged. The gap affects the Bousfield washer results of every model, Matt's included, and is stated wherever those results are reported.
+
 ## Consequences for reading the results
 
 - **Only the CNN matches Matt's 80 minutes.** SARIMA and both Chronos-2 models see far more history. If Chronos-2 beats the trees, part of that may come from the longer history and not from the model.

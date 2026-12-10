@@ -59,6 +59,7 @@ Decisions already made:
 - **Rows:** 2,807,581 after keeping only rows where washers, dryers and all four lags (10/30/60/90 minutes ago) exist. This is `machine_counts_per_minute_v2.csv`.
 - **Date range:** 2025-08-01 to 2026-10-29, 455 days with no missing days. (The last test day is 2026-10-25.)
 - **History is uneven.** Bousfield, FAR and Orchard Downs have about 15 months (70% of rows). The other 14 halls start between 2026-08-28 and 2026-10-01 and have 29 to 63 days.
+- **Important: a gap in Bousfield's washer data (found Dec 10).** Bousfield has almost no washer starts from about Aug 24 to Sep 27, 2026. The raw export has 1 washer start in those five weeks, against 93 to 165 dryer starts a week and 475 to 844 washer starts a week in October. The same weeks of 2025 were among the busiest. This looks like missing data, and it covers 24 fit, 4 validation and 7 test days. We are proceeding as originally planned given the time constraints: Bousfield stays the SARIMA hall, no days are removed or treated specially, and the split, training and scoring are unchanged.
 - **Pooled models.** Matt trains one model per machine type on all halls together, with hall as a categorical input. There is no per-hall model.
 - **Target:** fraction of machines free (count / hall capacity).
 - **Loss and weighting:** absolute error on the fraction (`reg:absoluteerror`), with each row's `sample_weight` set to its hall's capacity for that machine type. Weighted fraction error therefore equals error in machines. See `blend_gb.py:140` and `stack_gb.py:121`. Capacities are in `matts stuff/models/hall_capacity.csv`.
@@ -273,6 +274,7 @@ The test days are scored once per model, after every configuration is frozen in 
 - **Training-grid difference.** Matt's trees train on every minute; the new models train on 10-minute marks.
 - **Loss difference for fine-tuned Chronos-2.** It is trained with Chronos-2's own quantile loss across 21 quantile levels, not Matt's capacity-weighted absolute error. Large halls therefore do not count for more during its training, although they still dominate the pooled MAE it is scored on. The CNN matches Matt's loss.
 - **SARIMA covers one hall.** Its row in the main table is not comparable; use the Bousfield table.
+- **Bousfield's washer data has a five-week gap** from about Aug 24 to Sep 27, 2026 (see "The data and Matt's setup"). The dataset shows every washer free in that stretch. It is left in as it is, so it affects the Bousfield washer results of every model, Matt's included, and must be stated in the write-up.
 - **The pooled MAE is dominated by three halls.** Bousfield, FAR and Orchard Downs supply 62% of scored test points. A model can win overall while losing on the 14 newer halls, which is why the split by history is reported.
 - **Selection is driven by the same three halls.** The 14 newer halls have only 6 to 9 validation days each.
 - **Short-history halls.** They have 8 to 17 test days each, so their scores are noisy.
