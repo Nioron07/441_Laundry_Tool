@@ -1,15 +1,15 @@
 # Forecasting model comparison: handoff plan
 
-Revised Dec 10, 2026 (second revision). This version folds in the check of the plan against Matt's code, logs and data, and records three decisions: Bousfield is the SARIMA hall, every trained model matches Matt's setup as closely as possible, and zero-shot Chronos-2 uses a long context. Nothing has been built yet.
+Revised Dec 10, 2026 (third revision). The second revision folded in the check of the plan against Matt's code, logs and data, and recorded three decisions: Bousfield is the SARIMA hall, every trained model matches Matt's setup as closely as possible, and zero-shot Chronos-2 uses a long context. This revision adds the project environment and package list, replaces AutoGluon with the `chronos-forecasting` package for fine-tuning, and records what the Chronos-2 source says about several open questions. A later Dec 10 decision, recorded throughout, gives both Chronos-2 models a long context and no hall input. The environment is installed; no model code has been written yet.
 
 ## Notes for the implementing agent
 
 - Follow the "Order of work" section step by step.
 - Do not score any model on the test days before step 9. Reproducing Matt's two model-free baselines on test days (step 2) is the one exception, because it only checks the loader.
 - The "Open questions" section lists things not yet known. Resolve the ones marked "check in code or docs" yourself and report what you found. Ask the user about the ones marked "user decision"; use the stated default if the user is unavailable.
-- Library argument names and Chronos-2 limits in this plan come from documentation searches and memory and have not been verified. Check the installed versions before relying on them.
+- Chronos-2 argument names and limits in this plan were read from the source of the installed `chronos-forecasting` 2.3.2 and the published model config on Dec 10. Nothing has been run with them yet, so treat behaviour (as opposed to names) as unconfirmed. `statsmodels` argument names are still from memory.
 - Facts about Matt's setup below were reproduced from his code, logs and the rebuilt dataset on Dec 10. If the data disagrees with this file, trust the data and say so.
-- Python on this machine: the system interpreter has no packages. Use `uv` (for example `uv run --with pandas ...`) or a project environment created with it.
+- Python on this machine: the system interpreter has no packages. Run everything through the project environment with `uv run ...` from inside `josephs stuff/` (see "Environment and packages").
 
 ## Summary
 
@@ -24,7 +24,33 @@ Decisions already made:
 - **MAE is the primary metric,** computed the way Matt computes it.
 - **Foundation model is Chronos-2,** not Chronos-Bolt.
 - **SARIMA is fit on Bousfield only,** one model per machine type.
-- **Zero-shot Chronos-2 uses a long context.** It is never trained on this data, so its context is its only knowledge of a hall. This is the one deliberate departure from Matt's 80 minutes.
+- **Both Chronos-2 models use a long context** (decided Dec 10). Zero-shot Chronos-2 is never trained on this data, so its context is its only knowledge of a hall. Fine-tuned Chronos-2 uses the same context length, because at 80 minutes the model loses the time of day, the weekday and the hall (see "Why Chronos-2 does not use Matt's 80 minutes"). Of the new models, only the CNN matches Matt's 80 minutes.
+- **Hall is not an input to Chronos-2** (decided Dec 10). The model cannot use a hall code. Each forecast is still made from one hall's own history and keeps its hall label.
+- **Chronos-2 is run and fine-tuned with the `chronos-forecasting` package directly,** pinned below version 3.0. AutoGluon is not used.
+
+## Environment and packages
+
+`josephs stuff/` is a `uv` project on Python 3.14 with its own `.venv`. Dependencies are declared in `pyproject.toml` and locked in `uv.lock`.
+
+| Package | Used for | Locked version |
+| --- | --- | --- |
+| `numpy` | arrays, scoring | 2.5.5 |
+| `pandas` | loading the data, building origins | 3.1.2 |
+| `torch` | the temporal CNN; Chronos-2 runs on it | 2.15.0 (CUDA 13.2 build) |
+| `chronos-forecasting` | Chronos-2, zero-shot and fine-tuned | 2.3.2 (pinned `>=2.3,<3`) |
+| `peft` | LoRA fine-tuning of Chronos-2 | 0.22.0 |
+| `statsmodels` | SARIMA (`SARIMAX`) | 0.15.0 |
+| `matplotlib` | figures | 3.11.2 |
+
+- **Checked on Dec 10:** all seven import under Python 3.14.7, `torch.cuda.is_available()` is true, and a matrix product runs on the RTX 5070 Ti.
+- **Why Chronos is pinned below 3.0:** version 3.0.0 was released on Dec 4, 2026 and adds a new Chronos-3 model. It still contains Chronos-2, but a six-day-old major release is not worth the risk this close to the deadline. Chronos-3 is out of scope.
+- **Why AutoGluon was dropped:** `chronos-forecasting` fine-tunes Chronos-2 itself (`Chronos2Pipeline.fit`), including LoRA. AutoGluon would add about 60 packages, force pandas back to 2.3, and it declares support only up to Python 3.13.
+- **`peft` must stay listed.** It is an optional dependency of `chronos-forecasting`. Without it, `finetune_mode="lora"` falls back to full fine-tuning with only a warning.
+- **Not installed on purpose:**
+  - `statsforecast`: only a fallback if `statsmodels` is too slow. On Python 3.14 only the older 1.7.6 has a ready-built wheel.
+  - `scikit-learn`: the split is read from `matt_day_split.csv`, not redrawn.
+  - `xgboost`: Matt's tree numbers come from his logs.
+  - A search library for the CNN (Optuna or similar): add one at step 6 if a hand-written random search is not enough.
 
 ## The data and Matt's setup
 
@@ -141,8 +167,8 @@ Where Matt's detailed results live:
 | Typical day (baseline) | All halls | None | Hall, weekday, hour | Median profile from training days |
 | SARIMA | Bousfield, both machine types | Long (days of that series) | None | Fit from scratch |
 | Temporal CNN | All halls, one global model | 80 minutes, as Matt | Other machine type's past, calendar, hall | Trained from scratch |
-| Chronos-2 (120M), zero-shot | All halls | Long | Other machine type, calendar, hall | No |
-| Chronos-2 (120M), fine-tuned | All halls | 80 minutes, as Matt; the zero-shot long context if that is unworkable | Same as zero-shot | Pretrained weights adapted (LoRA) |
+| Chronos-2 (120M), zero-shot | All halls | Long, length chosen on validation | Other machine type, calendar; no hall input | No |
+| Chronos-2 (120M), fine-tuned | All halls | Long, the same length as zero-shot | Same as zero-shot | Pretrained weights adapted (LoRA) |
 | Matt's stacked trees | All halls | 80 minutes | Other machine type, calendar, hall, typical-day profile | Already done; numbers taken from his logs |
 
 ### Baselines
@@ -158,7 +184,7 @@ The two baselines Matt already reports need no model, so they double as the load
 - **Grid:** forecast on the 10-minute grid used by the rest-of-day protocol.
 - **Gaps apply to training targets only.** No training target may fall on a validation or test day during selection, or on a test day during the refit. Context at prediction time is real past data and may include earlier held-out days; Matt's own lags already cross day boundaries this way.
 - **Target:** fraction free, as Matt uses.
-- **Loss, where a model is trained with one:** absolute error on the fraction, weighted by hall capacity, as Matt uses.
+- **Loss, where a model is trained with one:** absolute error on the fraction, weighted by hall capacity, as Matt uses. This applies to the CNN. Fine-tuned Chronos-2 is the exception: its `fit` method trains with the model's own quantile loss and offers no way to change it (see "Risks and caveats").
 - **Selection:** run the rest-of-day protocol on the 55 validation days and choose by pooled MAE (washers and dryers averaged).
 - **Refit:** retrain the chosen configuration on all 364 training days.
 - **Post-processing:** convert to machines, clip to [0, capacity], round with `np.round`, then score. Same function for every model.
@@ -176,7 +202,7 @@ SARIMA models one series at a time. It cannot model washers and dryers jointly o
 - **Seasonal period:** s = 144 (one day on the 10-minute grid). Weekly patterns are not captured; this is a known limit to state in the write-up.
 - **From the data:** d and D from plots and stationarity tests (ADF, KPSS) on fit days only.
 - **From validation:** p, q, P, Q. Time one fit first. If a fit takes more than about 2 minutes, restrict each to {0, 1} (16 fits) and fit on only the most recent 6 to 8 weeks of fit data. Otherwise use {0, 1, 2}.
-- **Gaps:** mark held-out days as missing values; `statsmodels` `SARIMAX` handles missing observations. Check `statsforecast`'s ARIMA as a faster alternative if `statsmodels` is too slow.
+- **Gaps:** mark held-out days as missing values; `statsmodels` `SARIMAX` handles missing observations. Check `statsforecast`'s ARIMA as a faster alternative if `statsmodels` is too slow. It is not installed; see "Environment and packages" for the version limit on Python 3.14.
 - **Forecasting at an origin:** keep the estimated parameters fixed, apply them to the history up to the origin, and forecast to 23:50. No re-estimation per origin.
 - **Context:** SARIMA needs at least a few days of history to use its daily season, so it cannot match Matt's 80 minutes. Label it as a long-context model.
 - **Comparability:** because SARIMA covers one hall, every other model's MAE is also reported on Bousfield alone (see reporting).
@@ -197,20 +223,36 @@ SARIMA models one series at a time. It cannot model washers and dryers jointly o
 
 ### Chronos-2, zero-shot
 
-- **Model:** `amazon/chronos-2`, 120M parameters. Stated limits are a prediction length up to 1024 and a context up to 8192 steps (about 57 days on the 10-minute grid), so the 143-step horizon needs no chaining. Verify these limits.
+- **Model:** `amazon/chronos-2`, loaded with `Chronos2Pipeline.from_pretrained`. The 120M parameter count is from the model card and was not counted.
+- **Limits (from the published model config, read Dec 10):** context up to 8,192 steps (about 57 days on the 10-minute grid). Input and output patches are 16 steps each, with up to 64 output patches, so one pass predicts up to 1,024 steps. The 143-step horizon is 9 output patches and needs no chaining.
+- **Call:** `predict(inputs, prediction_length=..., context_length=...)`. A `context_length` above the model's limit is reset to the limit. Missing values in the context are masked, not rejected.
 - **Context:** long. Use real history up to the origin, including earlier held-out days. Halls that started recently have less history than the context length; pass what exists.
 - **Context length:** chosen on validation days from a small set (see open questions). This is the only thing validation chooses for this model.
-- **Setup per origin:** forecast washers and dryers of a hall jointly as a multivariate target, with calendar fields as known-future covariates and hall as a categorical input.
+- **Setup per origin:** forecast washers and dryers of a hall jointly as a multivariate target, with calendar fields as known-future covariates. Hall is not passed as an input (see the section below). The forecast is still made per hall from that hall's own history, so every forecast keeps its hall label.
 - **Horizon:** predict to 23:50 for each origin (variable length), or predict 143 steps and discard steps past 23:50.
 
 ### Chronos-2, fine-tuned
 
-- **Context:** 80 minutes, to match Matt, because this model is trained on the training days as the trees are. See the open question on whether Chronos-2 can work with so short a context.
-- **Tooling:** AutoGluon TimeSeries `Chronos2` model with `fine_tune=True`. Fine-tuning mode defaults to LoRA; `fine_tune_lr` (default 1e-5) and `fine_tune_steps` are the settings to search. Verify these names in the installed version.
+- **Context:** long, at the length zero-shot Chronos-2 chooses on validation, so the two Chronos-2 rows differ only in the fine-tuning. Pass that length as `context_length` to both `fit` and `predict`. The 80-minute context was dropped; see the section below.
+- **Tooling:** `Chronos2Pipeline.fit` from `chronos-forecasting`, with `finetune_mode="lora"`. The default mode is `"full"`, so LoRA must be requested. The settings to search are `learning_rate` (default 1e-6; the docstring suggests about 1e-5 for LoRA) and `num_steps` (default 1000). `batch_size` (default 256) counts every series in a batch, covariates included. `fit` returns a new pipeline and saves a checkpoint under `output_dir`.
+- **`min_past`:** the least history a training window must have. It defaults to the prediction length (143 steps, about one day), which is a reasonable floor; training windows near the start of a hall's series simply get a shorter context.
+- **Training windows:** `fit` draws them itself, at a random position in each series passed in, with the following `prediction_length` steps as the target. Two consequences:
+  - Training origins fall on any 10-minute mark and targets run past midnight, unlike the scored protocol, which stops at 23:50.
+  - To keep targets off held-out days, set those days to missing in the training series. Missing targets are left out of the loss. This also hides those days from the training context, which is stricter than the shared rule requires but simple. With a long context it means training contexts contain gaps (about a third of days during selection) while contexts at prediction time are complete. That mismatch is a known limit.
 - **Search:** 3 to 4 trials over learning rate (for example 1e-5, 5e-5, 1e-4), time-boxed to about 2 hours. Step count chosen by validation MAE.
-- **Validation:** make sure fine-tuning is evaluated on Matt's 55 validation days and not on an internal split the library carves out.
+- **Validation:** choose the learning rate and step count with the shared rest-of-day scoring on Matt's 55 validation days, as for every other model. `fit` never carves out its own split. Its optional `validation_inputs` argument is not a substitute for our scoring: it scores only the last `prediction_length` steps of each series passed, by quantile loss, every 100 steps, and keeps the best checkpoint.
 - **Refit:** restart from the pretrained weights and fine-tune on all 364 training days with the chosen learning rate and step count.
-- **Expectation:** fine-tuning is not guaranteed to beat zero-shot with covariates, and the two rows use different contexts. Report both whichever wins.
+- **Expectation:** fine-tuning is not guaranteed to beat zero-shot with covariates. Report both whichever wins.
+
+### Why Chronos-2 does not use Matt's 80 minutes, or a hall input
+
+Chronos-2 standardises every series it is given, covariates included, by that series' own mean and spread over the context. Both findings follow from this and were run with the installed package on Dec 10.
+
+- **A hall code becomes zeros.** It is constant within a hall's series, so subtracting its mean leaves nothing: hall codes 1, 5, 11 and 17 all come out as zeros. The package has no separate input for fixed per-series attributes. Fine-tuning cannot recover the hall, because the model receives the same input for every hall.
+- **At 80 minutes the calendar inputs stop working.** An hour-of-day input comes out identical for origins at 08:00, 14:00 and 20:00, and weekday is constant over 80 minutes and becomes zeros. With a one-week context the same hour-of-day input differs by origin as it should.
+- **The input patch is 16 steps,** so 9 values are less than one patch.
+- **Consequence:** an 80-minute Chronos-2 would see only the shape of the last 9 values. A long context restores the time of day and weekday, and shows the hall's own level and daily rhythm, which is how the model tells halls apart without being told which one it is.
+- **Each hall is a separate series.** Halls are never joined into one series, in training or forecasting. The code that calls the model knows which hall's history it sent, so every forecast is labelled with its hall.
 
 ## Test evaluation and reporting
 
@@ -226,9 +268,10 @@ The test days are scored once per model, after every configuration is frozen in 
 ## Risks and caveats
 
 - **Random days are not a forecast of the future.** Models train on days that come after a test day. The result measures how well a model fills in an unseen day. Every contender shares this condition, so the comparison is fair, but it must be stated.
-- **Context differences.** SARIMA and zero-shot Chronos-2 see far more than Matt's 80 minutes of history. The CNN and fine-tuned Chronos-2 match it. Label each row.
-- **Input differences.** SARIMA sees only its own series. The CNN and Chronos-2 see calendar, hall and cross-machine information, as the trees do, but not the typical-day profile the stacked trees get (see open questions).
+- **Context differences.** SARIMA and both Chronos-2 models see far more than Matt's 80 minutes of history. Only the CNN matches it. Label each row. A Chronos-2 win over the trees may come partly from the longer history and not from the model.
+- **Input differences.** SARIMA sees only its own series. The CNN sees calendar, hall and cross-machine information, as the trees do. Chronos-2 sees calendar and cross-machine information but no hall code, because it cannot use one; it knows a hall only through the history in its context. Neither gets the typical-day profile the stacked trees get.
 - **Training-grid difference.** Matt's trees train on every minute; the new models train on 10-minute marks.
+- **Loss difference for fine-tuned Chronos-2.** It is trained with Chronos-2's own quantile loss across 21 quantile levels, not Matt's capacity-weighted absolute error. Large halls therefore do not count for more during its training, although they still dominate the pooled MAE it is scored on. The CNN matches Matt's loss.
 - **SARIMA covers one hall.** Its row in the main table is not comparable; use the Bousfield table.
 - **The pooled MAE is dominated by three halls.** Bousfield, FAR and Orchard Downs supply 62% of scored test points. A model can win overall while losing on the 14 newer halls, which is why the split by history is reported.
 - **Selection is driven by the same three halls.** The 14 newer halls have only 6 to 9 validation days each.
@@ -246,11 +289,19 @@ Resolved on Dec 10 (kept for the record):
 - [x] Capacity weighting is a per-row `sample_weight` equal to hall capacity, on an absolute-error loss over the fraction.
 - [x] Matt's logs hold by-horizon MAE for the stacked trees, and overall MAE per hall.
 - [x] SARIMA hall: Bousfield.
-- [x] Context: 80 minutes for the trained models, long for zero-shot Chronos-2 and (by necessity) SARIMA.
+- [x] Context: 80 minutes for the CNN; long for both Chronos-2 models and (by necessity) SARIMA. An earlier version of this decision gave fine-tuned Chronos-2 80 minutes; it was changed later on Dec 10.
 - [x] The rebuilt datasets were still in the temporary folder.
-- [x] Fine-tuned Chronos-2 fallback: if the 80-minute context is unworkable, it uses the same long context the zero-shot model chose on validation, and the row is labelled.
-- [x] Typical-day profile as a model input: left out of the CNN and Chronos-2. Matt's stacked trees receive it, so the difference is stated in the write-up. (His construction, if ever needed: mean fraction per hall, weekday and hour, with a training row's own day left out; see `stack_features.py`.)
+- [x] Fine-tuned Chronos-2 context: the same long context the zero-shot model chooses on validation. This began as a fallback and became the plan once the 80-minute context was shown to strip out the time of day, the weekday and the hall. The model itself was never run at 80 minutes.
+- [x] Typical-day profile as a model input: left out of the CNN and Chronos-2 (confirmed again for Chronos-2 after the hall finding). Matt's stacked trees receive it, so the difference is stated in the write-up. (His construction, if ever needed: mean fraction per hall, weekday and hour, with a training row's own day left out; see `stack_features.py`.)
 - [x] Bousfield by-horizon row for Matt's trees: the numbers will come from Matt (see "Waiting on Matt").
+
+Resolved on Dec 10 from the installed packages, the `chronos-forecasting` 2.3.2 source and the published Chronos-2 config (read, not run, unless stated):
+
+- [x] Packages and versions: see "Environment and packages". The GPU check was run and passed.
+- [x] Fine-tuning tool: `Chronos2Pipeline.fit` in `chronos-forecasting`, not AutoGluon. The earlier question about passing validation days to AutoGluon no longer applies.
+- [x] Chronos-2 limits: context 8,192 steps, prediction up to 1,024 steps (64 output patches of 16). The 120M parameter count was not checked.
+- [x] Missing stretches in fine-tuning: accepted. Missing values are masked in the context and left out of the loss, so held-out days can be set to missing in the training series.
+- [x] Validation days in fine-tuning: `fit` makes no internal split. Selection uses our own rest-of-day scoring (see the fine-tuned model's details).
 
 Waiting on Matt:
 
@@ -261,29 +312,31 @@ Check in code or docs:
 - [ ] Does the project's own loader (not the Dec 10 scratch script) reproduce the baselines, origin count and scored-point count?
 - [ ] How long does one SARIMA fit take at s = 144? This decides the grid size and training window.
 - [ ] How much history should SARIMA be given at each origin (for example the last 7 days), and does applying fixed parameters to that window run fast enough for 91 x 23 origins per series?
-- [ ] Are the Chronos-2 limits stated above (120M parameters, context 8192, prediction length 1024) correct for the installed version?
-- [ ] Can Chronos-2 forecast from a 9-step context? If its input patch is longer than 9 steps, the 80-minute fine-tuned run may be unworkable or meaningless. Decided fallback: fine-tune with the same long context as zero-shot and label the row.
-- [ ] Does Chronos-2 fine-tuning accept series with missing stretches (the held-out days), or must training windows be cut around them?
-- [ ] Can AutoGluon be given the validation days explicitly for fine-tuning? If not, use the `chronos-forecasting` package directly.
-- [ ] How is hall identity passed to Chronos-2 (categorical covariate or static feature), and is it used at all in zero-shot mode?
-- [ ] Which context lengths should zero-shot Chronos-2 try on validation? Suggested: 1 day (144 steps), 1 week (1,008) and 4 weeks (4,032). The 14 newer halls have at most 29 to 63 days in total, and far less before their early test days.
+- [ ] Does the fine-tuning recipe work as read from the source: the long `context_length`, held-out days set to missing, and `finetune_mode="lora"`? Run a short trial (a few hundred steps) first.
+- [ ] What batch size fits in 12 GB when fine-tuning at the chosen context length, and how many steps fit in the 2-hour box? A long context costs far more memory and time per step than 80 minutes would have.
+- [x] How is hall identity passed to Chronos-2? It is not; a hall code is normalised to zeros. See "Why Chronos-2 does not use Matt's 80 minutes, or a hall input".
+- [ ] Which context lengths should Chronos-2 try on validation? The choice is made with the zero-shot model and reused for fine-tuning. Note that a 1-day context still loses the weekday, for the same reason 80 minutes loses the hour: weekday is constant within it. Suggested: 1 day (144 steps), 1 week (1,008) and 4 weeks (4,032). The 14 newer halls have at most 29 to 63 days in total, and far less before their early test days.
 - [ ] How long does zero-shot inference take for 6,164 validation origins and 9,997 test origins at each context length? This decides how many lengths can be tried.
 
 User decision:
 
-- None open. The last one, the one-step protocol, was decided on Dec 10: skipped (see "Why the one-step protocol is skipped").
+- The one-step protocol was decided on Dec 10: skipped (see "Why the one-step protocol is skipped").
+- [x] Fine-tuned Chronos-2 goes straight to the long context, with no 80-minute attempt (decided Dec 10).
+- [x] Hall is left out of both Chronos-2 models, and the typical-day profile is not added in its place (decided Dec 10).
+- None open.
 
 ## Order of work
 
 All training runs locally on one laptop (RTX 5070 Ti, 12 GB). The target finish is the evening of Dec 11, with a hard deadline of 11:59 pm on Dec 13. Searches are time-boxed, not run to a fixed trial count.
 
+- [x] 0. Set up the `uv` project in `josephs stuff/` and install the packages (done Dec 10; GPU check passed).
 - [ ] 1. Copy the rebuilt datasets into the project folder. Build one shared loader (10-minute grid, day split from `matt_day_split.csv`) and one shared rest-of-day scoring function.
 - [ ] 2. Reproduce hold last value (3.048 / 3.332) and typical day (2.952 / 3.234) on test days, with 9,997 origins. Stop if they do not match.
 - [ ] 3. Resolve the "check in code or docs" questions and report the answers.
-- [ ] 4. Run Chronos-2 zero-shot on validation days at each candidate context length. It exercises the whole pipeline.
+- [ ] 4. Run Chronos-2 zero-shot on validation days at each candidate context length. It exercises the whole pipeline, and the chosen length is reused in step 7.
 - [ ] 5. SARIMA on Bousfield: time one fit, choose d and D, run the grid.
 - [ ] 6. CNN: run the search, then the seed reruns of the top 3.
-- [ ] 7. Chronos-2: run the fine-tuning search.
+- [ ] 7. Chronos-2: run the fine-tuning search at the context length chosen in step 4.
 - [ ] 8. Freeze every chosen configuration in a commit, then refit each on all 364 training days.
 - [ ] 9. Score the test days once per model.
 - [ ] 10. Write up the tables, by-horizon errors, plots and caveats. Replace the Bousfield placeholder with Matt's by-horizon numbers first.

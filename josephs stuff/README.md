@@ -1,0 +1,106 @@
+# Forecasting model comparison
+
+This folder compares four forecasting models against Matt's tree models on washer and dryer availability in the residence halls. The full plan, with Matt's setup and all reference numbers, is in [forecasting-comparison-plan.md](forecasting-comparison-plan.md).
+
+**Status (Dec 10, 2026):** the environment is installed and checked. No model has been trained or scored yet. The descriptions below are what each model will be, and the evidence is what has been established so far.
+
+## What "model" means here
+
+Each entry in the comparison is a full recipe: the model, the shape of the data it takes, how much history it sees, and how it is trained. These cannot be held equal across the four models, because some of them fix part of the recipe themselves. Chronos-2 in particular decides its own data format, loss and input scaling. The comparison is therefore recipe against recipe, and each recipe is written out in full so the differences are visible.
+
+## What every model shares
+
+- **Day split:** Matt's random split by day. 309 fit days, 55 validation days, 91 test days.
+- **Task:** Matt's rest-of-day forecast. From an origin on each hour (00:00 to 22:00), forecast free machines every 10 minutes until 23:50.
+- **Scoring:** predictions are converted to machines, clipped to between 0 and the hall's capacity, rounded, and scored by mean absolute error pooled over every scored point.
+- **Selection:** settings are chosen on the validation days. The test days are scored once at the end.
+- **Numbers to beat (test days, washers / dryers):** Matt's stacked trees 1.953 / 1.918. Hold last value 3.048 / 3.332. Typical day 2.952 / 3.234.
+
+## Model descriptions
+
+| | SARIMA | Temporal CNN | Chronos-2, zero-shot | Chronos-2, fine-tuned |
+| --- | --- | --- | --- | --- |
+| **What it is** | Classical statistical model with a daily season | Small convolutional network, trained from scratch | Pretrained forecasting model (`amazon/chronos-2`), used as published | The same pretrained model, adapted to our data with LoRA |
+| **Halls covered** | Bousfield only | All 17 | All 17 | All 17 |
+| **Models fitted** | Two: washers, dryers | One, for all halls and both machine types | None | One, for all halls and both machine types |
+| **Data format** | One series: one hall, one machine type, on a 10-minute grid | A fixed window per origin: 9 washer values, 9 dryer values, calendar fields, hall | One item per hall: washers and dryers as joint targets, calendar fields as known-future inputs, on a 10-minute grid | Same as zero-shot |
+| **History seen at a forecast** | Long: days of that series | 80 minutes (9 values), as Matt's trees | Long: 1 day, 1 week or 4 weeks, chosen on validation | Long: the length chosen for zero-shot |
+| **Told which hall** | Not applicable (one hall) | Yes, as a learned hall embedding | No | No |
+| **Other inputs** | None | The other machine type's past, calendar | The other machine type, calendar | Same as zero-shot |
+| **Target** | Fraction of machines free | Fraction of machines free | Fraction of machines free; the model rescales it itself | Same as zero-shot |
+| **Training method** | Parameters estimated once on Bousfield's training days, then held fixed at every origin | Trained on windows from training days; origins at any 10-minute mark | No training | LoRA fine-tuning with `Chronos2Pipeline.fit`; the library draws training windows at random from each hall's series |
+| **Loss** | Likelihood (the `statsmodels` default) | Absolute error on the fraction, weighted by hall capacity, as Matt's trees | None | Chronos-2's own quantile loss; cannot be changed |
+| **Held-out days in training** | Marked missing | No training target falls on one | Not applicable | Set to missing in the training series |
+| **Chosen on validation** | The four orders p, q, P, Q | Network size, learning rate, dropout, batch size | Context length only | Learning rate and number of steps |
+| **Forecast produced** | All steps to 23:50 from fixed parameters | All 143 steps in one pass | 21 quantiles per step; the median is used | Same as zero-shot |
+| **Matches Matt's setup** | Split, task and scoring only | Split, task, scoring, context, target, loss, and inputs apart from the typical-day profile | Split, task and scoring only | Split, task and scoring only |
+
+## Why each model has this description
+
+Each point gives the choice, the reason, and the evidence. "Forced" means the model or library left no alternative. "Chosen" means there was an alternative and this one was picked.
+
+### SARIMA
+
+- **One hall, one machine type per model (forced).** SARIMA describes a single series. It cannot share information across halls or model washers and dryers together.
+- **Bousfield (chosen).** It is one of only three halls with the full history, and it behaves like an ordinary hall.
+  - *Evidence:* Bousfield has data on all 455 days (309 fit, 55 validation, 91 test). Fourteen of the 17 halls have only 29 to 63 days. Orchard Downs has slightly more data but pools several laundry rooms and is the worst-scoring hall for every method in Matt's per-hall results.
+- **Long history, not Matt's 80 minutes (forced).** The model's daily season is 144 steps long. Nine values are less than one season, so the seasonal part would have nothing to work from.
+- **Daily season only (chosen).** A season of 144 steps is one day on the 10-minute grid. A weekly season would be 1,008 steps, which is impractical to fit. Weekly patterns are therefore not captured.
+- **Not yet tested:** how long one fit takes. That decides how many orders can be tried and how much training data each fit uses.
+
+### Temporal CNN
+
+- **Built to match Matt's setup (chosen).** Nothing in a neural network restricts the data format, so this is the one new model that can take the same information as Matt's trees. It is the like-for-like comparison.
+  - *Evidence, from Matt's code:* his models are pooled across halls with hall as an input; they see the count at the origin and the 80 minutes before it (lags of 10, 30, 60 and 90 minutes, stepped in 10-minute jumps); the target is the fraction free; the loss is absolute error weighted by hall capacity (`blend_gb.py:140`, `stack_gb.py:121`).
+  - *Evidence that we read his setup correctly:* his day split and both of his model-free baselines were reproduced exactly from the rebuilt dataset.
+- **Three places it differs from the trees (chosen).**
+  - It is one model for both machine types; Matt has one per machine type.
+  - It produces all 143 steps at once; Matt's trees step forward 10 minutes at a time and feed back their own predictions.
+  - It trains on 10-minute marks; Matt's trees train on every minute.
+- **No typical-day profile (chosen).** Matt's stacked trees get a typical-day profile per hall as an input. The CNN does not, to keep it simple. This is stated wherever the two are compared.
+- **Not yet tested:** everything. No network has been trained.
+
+### Chronos-2, zero-shot
+
+- **Long history (forced in practice).** The model is never trained on our data, so the history it is shown is the only thing it knows about a hall.
+- **No hall input (forced).** Chronos-2 cannot use a hall code.
+  - *Evidence:* the model rescales every input series by its own average and spread. A hall code is the same at every step, so it becomes all zeros. This was run with the installed package: hall codes 1, 5, 11 and 17 all come out as zeros. The package has no separate input for fixed attributes of a series.
+  - Each hall is still passed as its own series and each forecast keeps its hall label. The model is simply not told which hall it is looking at; it has to work that out from the history.
+- **At least a week of history is likely (evidence-led, still to be chosen on validation).** The same rescaling removes any calendar input that does not change within the history shown. Weekday is constant within one day, so a 1-day history loses it.
+- **No chaining of forecasts (forced, in our favour).** One pass covers the whole horizon.
+  - *Evidence:* the published model config allows up to 8,192 steps of history and 1,024 steps of forecast. Our longest forecast is 143 steps.
+- **Median as the forecast (chosen).** The model returns 21 quantiles per step. The median is the natural single number for an absolute-error score.
+- **Not yet tested:** the model itself has not been run. The points above come from reading the package source and config and from running its rescaling step alone.
+
+### Chronos-2, fine-tuned
+
+- **Long history, not Matt's 80 minutes (forced).** The first plan gave this model 80 minutes, because it is trained on our data as the trees are. That turned out not to be workable.
+  - *Evidence:* with an 80-minute history, an hour-of-day input comes out identical for origins at 08:00, 14:00 and 20:00 after the model's rescaling, so the model cannot tell what time it is. Weekday and hall come out as zeros. With a one-week history, the same hour-of-day input differs by origin as it should. This was run with the installed package.
+  - *Further evidence:* the model reads its input in blocks of 16 steps. Nine values are less than one block.
+  - An 80-minute Chronos-2 would see only the shape of the last 9 values, with no usable time, weekday or hall.
+- **Same history length as zero-shot (chosen).** The two Chronos-2 rows then differ only in the fine-tuning, so the gap between them measures what fine-tuning adds.
+- **Quantile loss, not Matt's capacity-weighted loss (forced).** The `fit` method trains with the model's own loss and has no argument to replace it.
+  - *Consequence:* large halls do not count for more during its training, although they still dominate the pooled score.
+- **Training windows drawn by the library (forced).** `fit` picks a random position in each series and uses the steps after it as the target. We cannot hand it a list of origins.
+  - *Consequence:* held-out days are set to missing in the training series, which the library leaves out of the loss. Those days are then also missing from the history the model trains on, while the history at forecast time is complete.
+- **LoRA through `chronos-forecasting`, not AutoGluon (chosen).** The package fine-tunes Chronos-2 itself.
+  - *Evidence:* AutoGluon would add about 60 packages, force an older pandas, and declares support only up to Python 3.13. This project runs on 3.14.
+- **Not yet tested:** no fine-tuning run has been made. Memory use and speed at a long history on a 12 GB GPU are unknown.
+
+## Consequences for reading the results
+
+- **Only the CNN matches Matt's 80 minutes.** SARIMA and both Chronos-2 models see far more history. If Chronos-2 beats the trees, part of that may come from the longer history and not from the model.
+- **Fine-tuning at a long history costs more.** What batch size fits in 12 GB, and how many steps fit in the time available, is still to be measured.
+- **A 1-day history loses the weekday.** It is still one of the lengths tried on validation, but one week or more is the likelier choice.
+- **SARIMA covers one hall.** Its score is comparable only in the Bousfield table, where every other model is also reported on Bousfield alone.
+
+## Setup
+
+This is a `uv` project on Python 3.14.
+
+```
+uv sync
+uv run python your_script.py
+```
+
+Packages: `numpy`, `pandas`, `torch`, `chronos-forecasting` (pinned below 3.0), `peft`, `statsmodels`, `matplotlib`. Version 3.0 of `chronos-forecasting` was released on Dec 4, 2026 with a new Chronos-3 model; it is excluded as too new to build on before the deadline. The data files and `matt_day_split.csv` are not in the repository; the plan explains how the data files are rebuilt and how the split was drawn.
