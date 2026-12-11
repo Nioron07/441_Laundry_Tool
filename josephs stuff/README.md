@@ -24,14 +24,14 @@ Each entry in the comparison is a full recipe: the model, the shape of the data 
 | **Halls covered** | Bousfield only | All 17 | All 17 | All 17 |
 | **Models fitted** | Two: washers, dryers | One, for all halls and both machine types | None | One, for all halls and both machine types |
 | **Data format** | One series: one hall, one machine type, on a 10-minute grid | A fixed window per origin: 9 washer values, 9 dryer values, calendar fields, hall | One item per hall: washers and dryers as joint targets, calendar fields as known-future inputs, on a 10-minute grid | Same as zero-shot |
-| **History seen at a forecast** | Long: days of that series | 80 minutes (9 values), as Matt's trees | Long: 1 day, 1 week or 4 weeks, chosen on validation | Long: the length chosen for zero-shot |
+| **History seen at a forecast** | Long: days of that series | 80 minutes (9 values), as Matt's trees | Long: 1 day, 1 week, 4 weeks or the model's maximum (about 57 days), chosen on validation | Long: 1 day or 1 week, chosen on validation for this model |
 | **Told which hall** | Not applicable (one hall) | Yes, as a learned hall embedding | No | No |
 | **Other inputs** | None | The other machine type's past, calendar | The other machine type, calendar | Same as zero-shot |
 | **Target** | Fraction of machines free | Fraction of machines free | Fraction of machines free; the model rescales it itself | Same as zero-shot |
 | **Training method** | Parameters estimated once on Bousfield's training days, then held fixed at every origin | Trained on windows from training days; origins at any 10-minute mark | No training | LoRA fine-tuning with `Chronos2Pipeline.fit`; the library draws training windows at random from each hall's series |
 | **Loss** | Likelihood (the `statsmodels` default) | Absolute error on the fraction, weighted by hall capacity, as Matt's trees | None | Chronos-2's own quantile loss; cannot be changed |
 | **Held-out days in training** | Marked missing | No training target falls on one | Not applicable | Set to missing in the training series |
-| **Chosen on validation** | The four orders p, q, P, Q, each 0 or 1 (16 combinations) | Network size, learning rate, dropout, batch size | Context length only | Learning rate and number of steps |
+| **Chosen on validation** | The four orders p, q, P, Q, each 0 or 1 (16 combinations) | Network size, learning rate, dropout, batch size | Context length only | Context length, learning rate and number of steps |
 | **Forecast produced** | All steps to 23:50 from fixed parameters | All 143 steps in one pass | 21 quantiles per step; the median is used | Same as zero-shot |
 | **Matches Matt's setup** | Split, task and scoring only | Split, task, scoring, context, target, loss, and inputs apart from the typical-day profile | Split, task and scoring only | Split, task and scoring only |
 
@@ -81,14 +81,16 @@ Each point gives the choice, the reason, and the evidence. "Forced" means the mo
   - *Evidence:* with an 80-minute history, an hour-of-day input comes out identical for origins at 08:00, 14:00 and 20:00 after the model's rescaling, so the model cannot tell what time it is. Weekday and hall come out as zeros. With a one-week history, the same hour-of-day input differs by origin as it should. This was run with the installed package.
   - *Further evidence:* the model reads its input in blocks of 16 steps. Nine values are less than one block.
   - An 80-minute Chronos-2 would see only the shape of the last 9 values, with no usable time, weekday or hall.
-- **Same history length as zero-shot (chosen).** The two Chronos-2 rows then differ only in the fine-tuning, so the gap between them measures what fine-tuning adds.
+- **Its own history length, 1 day or 1 week (chosen, tentative; the upper limit is forced).** Each Chronos-2 model uses the length that works best for it on validation, within what it can run. An earlier version of this plan gave both the same length.
+  - *Evidence:* in a fine-tuning trial at a 1-week history, a batch of 128 series used 7.8 GB of the 12 GB GPU. At a 4-week history a batch of 64 series needed the whole card. Smaller batches were not tried.
+  - *Consequence:* if zero-shot chooses a longer history, the gap between the two Chronos-2 rows reflects history length as well as fine-tuning. Zero-shot is scored at every length on validation days, so its error at the fine-tuned model's length can be reported next to it.
 - **Quantile loss, not Matt's capacity-weighted loss (forced).** The `fit` method trains with the model's own loss and has no argument to replace it.
   - *Consequence:* large halls do not count for more during its training, although they still dominate the pooled score.
 - **Training windows drawn by the library (forced).** `fit` picks a random position in each series and uses the steps after it as the target. We cannot hand it a list of origins.
   - *Consequence:* held-out days are set to missing in the training series, which the library leaves out of the loss. Those days are then also missing from the history the model trains on, while the history at forecast time is complete.
 - **LoRA through `chronos-forecasting`, not AutoGluon (chosen).** The package fine-tunes Chronos-2 itself.
   - *Evidence:* AutoGluon would add about 60 packages, force an older pandas, and declares support only up to Python 3.13. This project runs on 3.14.
-- **Not yet tested:** no fine-tuning run has been made. Memory use and speed at a long history on a 12 GB GPU are unknown.
+- **Tested so far:** only a short trial (300 steps at a 1-week history), which showed the recipe runs. No real fine-tuning run has been made and no setting has been chosen.
 
 ## Important: a gap in Bousfield's washer data
 
@@ -99,7 +101,7 @@ We are proceeding as originally planned given the time constraints: Bousfield st
 ## Consequences for reading the results
 
 - **Only the CNN matches Matt's 80 minutes.** SARIMA and both Chronos-2 models see far more history. If Chronos-2 beats the trees, part of that may come from the longer history and not from the model.
-- **Fine-tuning at a long history costs more.** What batch size fits in 12 GB, and how many steps fit in the time available, is still to be measured.
+- **Fine-tuning is limited to a history of one week or less** by the 12 GB GPU, while zero-shot can use up to about 57 days. The two Chronos-2 models may therefore be compared at different history lengths.
 - **A 1-day history loses the weekday.** It is still one of the lengths tried on validation, but one week or more is the likelier choice.
 - **SARIMA covers one hall.** Its score is comparable only in the Bousfield table, where every other model is also reported on Bousfield alone.
 
