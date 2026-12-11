@@ -2,7 +2,7 @@
 
 This folder compares four forecasting models against Matt's tree models on washer and dryer availability in the residence halls. The full plan, with Matt's setup and all reference numbers, is in [forecasting-comparison-plan.md](forecasting-comparison-plan.md).
 
-**Status (Dec 10, 2026):** the environment is installed and checked. No model has been trained or scored yet. The descriptions below are what each model will be, and the evidence is what has been established so far.
+**Status (Dec 10, 2026):** the environment is installed, the shared loader and scoring reproduce Matt's baselines exactly, and the timing checks are done; see [setup-test-results.md](setup-test-results.md). No model has been trained for real or scored on test days yet. The descriptions below are what each model will be, and the evidence is what has been established so far.
 
 ## What "model" means here
 

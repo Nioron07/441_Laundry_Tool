@@ -14,3 +14,6 @@ machine_counts_per_minute_v2.csv
 *smoke output/
 
 josephs stuff/matt_day_split.csv
+# Joseph: local data copies and caches (rebuild steps are in the plan)
+josephs stuff/data/
+josephs stuff/runs/

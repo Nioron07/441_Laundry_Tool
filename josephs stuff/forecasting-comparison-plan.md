@@ -76,7 +76,7 @@ Decisions already made:
 
 - The reproduced day list is in `josephs stuff/matt_day_split.csv` (one row per date: fit, validation or test, plus the 72 days Matt's stacked model used as its own validation set). Load the split from this file; do not redraw it.
 - The split was verified against Matt's logs: row counts, day counts, test-day range and busy-row counts all match.
-- The rebuilt datasets are in a temporary folder that may be cleared: `/tmp/claude-1000/s/202022528235/scratchpad/repro/machine_counts_per_minute.csv` and `/tmp/claude-1000/s/202022528235/scratchpad/repro/machine_counts_per_minute_v2.csv`. They were still there on Dec 10. Copy them into the project folder first. If they are gone, rebuild them: run `machine_running_counts.py`, then `matts stuff/models/build_dataset_v2.py` in a folder that also holds `hall_capacity.csv` (about one minute in total).
+- The rebuilt datasets are in `josephs stuff/data/` (not in the repository; the folder is ignored by git). If they are missing, rebuild them: run `machine_running_counts.py`, then `matts stuff/models/build_dataset_v2.py` in a folder that also holds `hall_capacity.csv` (about one minute in total), and copy both CSVs into `data/`.
 
 ### Days per hall
 
@@ -273,6 +273,7 @@ The test days are scored once per model, after every configuration is frozen in 
 - **Input differences.** SARIMA sees only its own series. The CNN sees calendar, hall and cross-machine information, as the trees do. Chronos-2 sees calendar and cross-machine information but no hall code, because it cannot use one; it knows a hall only through the history in its context. Neither gets the typical-day profile the stacked trees get.
 - **Training-grid difference.** Matt's trees train on every minute; the new models train on 10-minute marks.
 - **Loss difference for fine-tuned Chronos-2.** It is trained with Chronos-2's own quantile loss across 21 quantile levels, not Matt's capacity-weighted absolute error. Large halls therefore do not count for more during its training, although they still dominate the pooled MAE it is scored on. The CNN matches Matt's loss.
+- **Hall weighting in Chronos-2 fine-tuning.** The library draws each training window from a hall picked at random, so all 17 halls are drawn equally often. The 14 newer halls weigh far more in fine-tuning than their share of the data, while the three long-history halls supply 62% of the scored points.
 - **SARIMA covers one hall.** Its row in the main table is not comparable; use the Bousfield table.
 - **Bousfield's washer data has a five-week gap** from about Aug 24 to Sep 27, 2026 (see "The data and Matt's setup"). The dataset shows every washer free in that stretch. It is left in as it is, so it affects the Bousfield washer results of every model, Matt's included, and must be stated in the write-up.
 - **The pooled MAE is dominated by three halls.** Bousfield, FAR and Orchard Downs supply 62% of scored test points. A model can win overall while losing on the 14 newer halls, which is why the split by history is reported.
@@ -311,20 +312,24 @@ Waiting on Matt:
 
 Check in code or docs:
 
-- [ ] Does the project's own loader (not the Dec 10 scratch script) reproduce the baselines, origin count and scored-point count?
-- [ ] How long does one SARIMA fit take at s = 144? This decides the grid size and training window.
-- [ ] How much history should SARIMA be given at each origin (for example the last 7 days), and does applying fixed parameters to that window run fast enough for 91 x 23 origins per series?
-- [ ] Does the fine-tuning recipe work as read from the source: the long `context_length`, held-out days set to missing, and `finetune_mode="lora"`? Run a short trial (a few hundred steps) first.
-- [ ] What batch size fits in 12 GB when fine-tuning at the chosen context length, and how many steps fit in the 2-hour box? A long context costs far more memory and time per step than 80 minutes would have.
+- [x] Does the project's own loader reproduce the baselines, origin count and scored-point count? Yes, exactly. `uv run python -m josephs_stuff.check_baselines` checks 33 numbers: origins, dropped origins, scored points, both baselines on test and validation days, and hold last value at all seven reported horizons. All match.
+- [x] How long does one SARIMA fit take at s = 144? Too long for a grid. With `statsmodels`, one likelihood evaluation of SARIMA(1,0,1)x(0,1,1,144) on 8 weeks of data takes 28 seconds, and a fit needs on the order of a hundred of them, so roughly 45 minutes or more per fit. A seasonal AR term doubles the model's internal state and makes it several times slower again. A 16-fit grid per series is out of reach.
+  - `statsforecast` 1.7.6 was tried as the faster route and does not work on this data: its `CSS` method fails outright on series with missing days, and `CSS-ML` returns every coefficient as exactly zero. Its per-origin forecast is also slow (5.5 s).
+  - The 8-week window used for timing is also a poor estimation window for washers, because about three and a half of those weeks fall in the washer data gap.
+- [x] How much history should SARIMA be given at each origin, and is that fast enough? All of it, at almost no cost. With fixed parameters, one pass of the model's filter over the whole real series gives a state at every time step, and the forecast from an origin is that state stepped forward 143 times. This shortcut was checked against `statsmodels`' own forecast at three origins and matches exactly. It costs about a millisecond per origin, after one pass of roughly 4 to 15 minutes per series depending on the model's size.
+- [x] Does the fine-tuning recipe work as read from the source? Yes. LoRA fine-tuning ran with a one-week context and with validation and test days set to missing, and the tuned model forecast a validation sample normally. Training inputs must be built with `chronos.chronos2.preprocess.from_list_of_dicts(..., known_covariates_names=[...])` so the calendar fields are treated as known in advance. A 300-step trial at learning rate 1e-5 lowered the training loss from 2.18 to 1.70 but left the error on a 512-origin validation sample unchanged (1.836 / 1.799 before, 1.830 / 1.800 after), so the search in step 7 should use more steps and higher learning rates.
+  - The library picks a hall at random for every training window, so all 17 halls are drawn equally often (see "Risks and caveats").
+- [x] What batch size fits in 12 GB, and how many steps fit in the 2-hour box? At a one-week context: a batch of 128 series (32 hall windows) uses 7.8 GB and takes 0.5 s per step, about 7,000 steps an hour; 256 does not fit. At a four-week context a batch of 64 series needs 11.9 GB, which is the whole card, so it needs a batch of 32 or less. Set `torch.cuda.set_per_process_memory_fraction(0.9)` in every training script: under WSL an oversized run does not fail, it spills into system memory and runs about 40 times slower.
 - [x] How is hall identity passed to Chronos-2? It is not; a hall code is normalised to zeros. See "Why Chronos-2 does not use Matt's 80 minutes, or a hall input".
-- [ ] Which context lengths should Chronos-2 try on validation? The choice is made with the zero-shot model and reused for fine-tuning. Note that a 1-day context still loses the weekday, for the same reason 80 minutes loses the hour: weekday is constant within it. Suggested: 1 day (144 steps), 1 week (1,008) and 4 weeks (4,032). The 14 newer halls have at most 29 to 63 days in total, and far less before their early test days.
-- [ ] How long does zero-shot inference take for 6,164 validation origins and 9,997 test origins at each context length? This decides how many lengths can be tried.
+- [x] Which context lengths should Chronos-2 try on validation? 1 day (144 steps), 1 week (1,008), 4 weeks (4,032) and the model's maximum (8,192, about 57 days). All four are cheap enough to run on every validation origin. The choice is made with the zero-shot model in step 4 and reused for fine-tuning. Two things to weigh when choosing: a 1-day context loses the weekday, and anything above one week makes fine-tuning slower and forces a small batch.
+- [x] How long does zero-shot inference take? Measured on 512 validation origins and scaled up: all 6,164 validation origins take about 2 minutes at 1 day or 1 week, 7 minutes at 4 weeks and 13 minutes at the maximum context. The 9,997 test origins take 3, 3, 11 and 22 minutes. Peak GPU memory is 0.7 to 7.1 GB. The installed model has 119.5M parameters, and its limits match the published config.
 
 User decision:
 
 - The one-step protocol was decided on Dec 10: skipped (see "Why the one-step protocol is skipped").
 - [x] Fine-tuned Chronos-2 goes straight to the long context, with no 80-minute attempt (decided Dec 10).
 - [x] Hall is left out of both Chronos-2 models, and the typical-day profile is not added in its place (decided Dec 10).
+- [x] How should SARIMA be estimated, now that fits are slow? With `statsmodels`, as originally planned (decided Dec 10). There are several days available for training, so long fits run in the background. No hand-written estimator is used. The number of orders tried is whatever finishes in the time available, and the write-up reports it.
 - None open.
 
 ## Order of work
@@ -332,11 +337,11 @@ User decision:
 All training runs locally on one laptop (RTX 5070 Ti, 12 GB). The target finish is the evening of Dec 11, with a hard deadline of 11:59 pm on Dec 13. Searches are time-boxed, not run to a fixed trial count.
 
 - [x] 0. Set up the `uv` project in `josephs stuff/` and install the packages (done Dec 10; GPU check passed).
-- [ ] 1. Copy the rebuilt datasets into the project folder. Build one shared loader (10-minute grid, day split from `matt_day_split.csv`) and one shared rest-of-day scoring function.
-- [ ] 2. Reproduce hold last value (3.048 / 3.332) and typical day (2.952 / 3.234) on test days, with 9,997 origins. Stop if they do not match.
-- [ ] 3. Resolve the "check in code or docs" questions and report the answers.
+- [x] 1. Copy the rebuilt datasets into the project folder. Build one shared loader (10-minute grid, day split from `matt_day_split.csv`) and one shared rest-of-day scoring function.
+- [x] 2. Reproduce hold last value (3.048 / 3.332) and typical day (2.952 / 3.234) on test days, with 9,997 origins. Stop if they do not match. (Done Dec 10: all match.)
+- [x] 3. Resolve the "check in code or docs" questions and report the answers. (Done Dec 10; results are in `setup-test-results.md`.)
 - [ ] 4. Run Chronos-2 zero-shot on validation days at each candidate context length. It exercises the whole pipeline, and the chosen length is reused in step 7.
-- [ ] 5. SARIMA on Bousfield: time one fit, choose d and D, run the grid.
+- [ ] 5. SARIMA on Bousfield: choose d and D, then run as much of the grid as time allows, in the background, starting early because each fit is slow. Forecast from each origin with the one-pass shortcut (see `setup-test-results.md`).
 - [ ] 6. CNN: run the search, then the seed reruns of the top 3.
 - [ ] 7. Chronos-2: run the fine-tuning search at the context length chosen in step 4.
 - [ ] 8. Freeze every chosen configuration in a commit, then refit each on all 364 training days.
