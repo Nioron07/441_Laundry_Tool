@@ -1,11 +1,15 @@
-"""Plan step 3: how long does SARIMA take at s = 144 on Bousfield?
+"""Plan step 3: how long does SARIMA take to train with statsmodels at s = 144 on Bousfield?
 
-Times (a) one likelihood evaluation and one full fit on the most recent 8 weeks of the series,
-with held-out days set to missing, and (b) applying fixed parameters to a 7-day window and
-forecasting 143 steps, which is what happens at every origin.
+Times, for SARIMA(1,0,1)x(0,1,1,144) on Bousfield washers with held-out days set to missing:
+  - choosing starting values, and one likelihood evaluation, on the most recent 8 weeks
+  - one likelihood evaluation on the whole series
+  - one full training run on the 8 weeks, then one on the whole series
 
-Only fit days are used: validation and test days are missing values here.
-Run with:  uv run python scripts/step3_sarima_timing.py
+Only fit days are used: validation and test days are missing values here. Nothing is scored.
+The whole-series run takes a while. Run with:  uv run python scripts/step3_sarima_timing.py
+
+An earlier version of this script reported 28 seconds for the 8-week likelihood evaluation.
+That number did not reproduce (1.6 seconds on every later run) and should not be used.
 """
 import time
 import warnings
@@ -19,51 +23,46 @@ warnings.filterwarnings("ignore")
 S = D.STEPS_PER_DAY
 data = D.load()
 fit_minute = (data.minute_set() == "fit")[::D.STEP]
+y_all = data.fraction10("washers")[D.BOUSFIELD].astype(float).copy()
+y_all[~fit_minute] = np.nan
 
 
-def series(kind):
-    y = data.fraction10(kind)[D.BOUSFIELD].astype(float).copy()
-    y[~fit_minute] = np.nan
-    return y
-
-
-def model(y, order, seasonal, simple):
-    return SARIMAX(y, order=order, seasonal_order=seasonal + (S,), simple_differencing=simple,
+def model(y, order=(1, 0, 1), seasonal=(0, 1, 1)):
+    # The series is differenced before it reaches the model, which keeps the model's internal
+    # state at 146 values for every order with a seasonal term.
+    return SARIMAX(y, order=order, seasonal_order=seasonal + (S,), simple_differencing=True,
                    enforce_stationarity=False, enforce_invertibility=False, concentrate_scale=True)
 
 
-weeks = 8
-y = series("washers")[-weeks * 7 * S:]
-print("series: Bousfield washers, last %d weeks, %d points, %d missing" % (weeks, len(y), np.isnan(y).sum()), flush=True)
+y8 = y_all[-8 * 7 * S:]
+m = model(y8)
+t = time.perf_counter()
+start = m.start_params
+t_start = time.perf_counter() - t
+times = []
+for _ in range(3):
+    t = time.perf_counter()
+    m.loglike(start)
+    times.append(time.perf_counter() - t)
+print("8 weeks (%d points, %d missing), state size %d:" % (len(y8), np.isnan(y8).sum(), m.k_states))
+print("  choosing starting values %.1f s; one likelihood evaluation %.2f s (three runs: %s)" % (
+    t_start, min(times), ", ".join("%.2f" % x for x in times)), flush=True)
 
-for order, seasonal, simple in (((1, 0, 1), (0, 1, 1), True), ((1, 0, 1), (1, 1, 1), True), ((1, 0, 1), (1, 1, 1), False)):
-    name = "SARIMA%s x %s, %s" % (order, seasonal + (S,), "differenced beforehand" if simple else "differenced inside the model")
-    m = model(y, order, seasonal, simple)
-    t = time.perf_counter()
-    m.loglike(m.start_params)
-    one = time.perf_counter() - t
-    print("%s: state size %d, one likelihood evaluation %.2f s" % (name, m.k_states, one), flush=True)
-    if one > 30:
-        print("  too slow to fit; skipped", flush=True)
-        continue
-    t = time.perf_counter()
-    res = m.fit(disp=False, maxiter=50)
-    took = time.perf_counter() - t
-    print("  full fit (at most 50 iterations): %.1f s, %d likelihood evaluations, converged %s, params %s" % (
-        took, res.mle_retvals.get("fcalls", -1), res.mle_retvals.get("converged"), np.round(res.params, 3)), flush=True)
-    if simple and seasonal == (1, 1, 1):
-        params = res.params
+m = model(y_all)
+t = time.perf_counter()
+m.loglike(np.array([0.77, 0.14, -0.65]))
+print("whole series (%d points, %d missing): one likelihood evaluation %.1f s" % (
+    len(y_all), np.isnan(y_all).sum(), time.perf_counter() - t), flush=True)
 
-# ---- per-origin cost: fixed parameters applied to a recent window, then a 143-step forecast ----
-print("\nApplying fixed parameters at one origin (SARIMA(1,0,1) x (1,1,1,144), differenced inside the model)", flush=True)
-full = series("washers")
-for days in (3, 7, 14):
-    window = full[-days * S:]
-    m = model(window, (1, 0, 1), (1, 1, 1), False)
+print("state size by order (differenced beforehand):")
+for order, seasonal in (((1, 0, 1), (0, 1, 1)), ((1, 0, 1), (1, 1, 1)), ((1, 0, 1), (1, 1, 0)), ((1, 0, 1), (0, 1, 0))):
+    print("  %s x %s: %d" % (order, seasonal + (S,), model(y8, order, seasonal).k_states))
+
+for label, series in (("8 weeks", y8), ("whole series", y_all)):
+    m = model(series)
     t = time.perf_counter()
-    reps = 3
-    for _ in range(reps):
-        f = m.filter(params).forecast(143)
-    per = (time.perf_counter() - t) / reps
-    print("  %2d-day window: %.2f s per origin -> %.0f min for 2,088 test origins, %.0f min for Bousfield's validation origins (1,265)" % (
-        days, per, per * 2088 / 60, per * 1265 / 60), flush=True)
+    # return_params=True is essential. By default statsmodels ends a fit by building a results
+    # object that stores a 146 x 146 table for every time step: about 12 GB for 8 weeks and far
+    # more for the whole series. On this 15 GB machine the system kills the process for that.
+    params = m.fit(start_params=np.zeros(3), disp=False, maxiter=200, return_params=True)
+    print("full training run, %s: %.1f min, estimates %s" % (label, (time.perf_counter() - t) / 60, np.round(params, 4)), flush=True)

@@ -202,7 +202,10 @@ SARIMA models one series at a time. It cannot model washers and dryers jointly o
 - **Hall:** Bousfield (code 1, 17 washers / 22 dryers). It has all 455 days and behaves like an ordinary hall. Orchard Downs has 95 more rows but pools several laundry rooms and is the worst-scoring hall for every method. Two series in total.
 - **Seasonal period:** s = 144 (one day on the 10-minute grid). Weekly patterns are not captured; this is a known limit to state in the write-up.
 - **From the data:** d and D from plots and stationarity tests (ADF, KPSS) on fit days only.
-- **From validation:** p, q, P, Q. Time one fit first. If a fit takes more than about 2 minutes, restrict each to {0, 1} (16 fits) and fit on only the most recent 6 to 8 weeks of fit data. Otherwise use {0, 1, 2}.
+- **From validation:** p, q, P, Q, each from {0, 1} (16 combinations per series). A training run takes longer than the 2-minute limit this plan set for trying {0, 1, 2}.
+- **Training data:** all of Bousfield's fit days, not only the most recent 6 to 8 weeks. The recent window is much faster (1.3 minutes per run against 15.3) but is a poor one for washers, because about three and a half of its weeks fall in the washer data gap.
+- **Memory:** every `fit` call must pass `return_params=True`. Otherwise `statsmodels` builds a results object of 12 GB or more and the system kills the process. The forecasting pass over the whole series must also be told not to keep its per-step tables.
+- **A warning for the choice of D:** trial runs of SARIMA(1,0,1)x(0,1,1,144) on washers put the seasonal moving-average term at exactly -1.0, on 8 weeks and on the whole series. That usually means one day of differencing is too much because the daily pattern is close to fixed. Weigh D = 0 against D = 1 with this in mind.
 - **Gaps:** mark held-out days as missing values; `statsmodels` `SARIMAX` handles missing observations. Check `statsforecast`'s ARIMA as a faster alternative if `statsmodels` is too slow. It is not installed; see "Environment and packages" for the version limit on Python 3.14.
 - **Forecasting at an origin:** keep the estimated parameters fixed, apply them to the history up to the origin, and forecast to 23:50. No re-estimation per origin.
 - **Context:** SARIMA needs at least a few days of history to use its daily season, so it cannot match Matt's 80 minutes. Label it as a long-context model.
@@ -313,7 +316,9 @@ Waiting on Matt:
 Check in code or docs:
 
 - [x] Does the project's own loader reproduce the baselines, origin count and scored-point count? Yes, exactly. `uv run python -m josephs_stuff.check_baselines` checks 33 numbers: origins, dropped origins, scored points, both baselines on test and validation days, and hold last value at all seven reported horizons. All match.
-- [x] How long does one SARIMA fit take at s = 144? Too long for a grid. With `statsmodels`, one likelihood evaluation of SARIMA(1,0,1)x(0,1,1,144) on 8 weeks of data takes 28 seconds, and a fit needs on the order of a hundred of them, so roughly 45 minutes or more per fit. A seasonal AR term doubles the model's internal state and makes it several times slower again. A 16-fit grid per series is out of reach.
+- [x] How long does one SARIMA fit take at s = 144? Measured with `statsmodels` for SARIMA(1,0,1)x(0,1,1,144) on Bousfield washers, held-out days missing: a full training run takes 1.3 minutes on 8 weeks of data and 15.3 minutes on the whole series. One likelihood evaluation takes 1.6 to 1.9 seconds and 14 to 18 seconds respectively. Every order with a seasonal term has the same internal size, so they cost about the same per evaluation; orders without one take seconds.
+  - Correction: an earlier version of this answer said 28 seconds per evaluation, 45 minutes or more per fit, and a grid out of reach. That first timing did not reproduce and was about 18 times too slow. It also said a seasonal AR term doubles the model's size, which was an assumption and is wrong.
+  - The 16-combination grid on the whole series is 24 slow runs (12 per series), about 6 hours of background time in total if each takes about as long as the one measured, plus the refit.
   - `statsforecast` 1.7.6 was tried as the faster route and does not work on this data: its `CSS` method fails outright on series with missing days, and `CSS-ML` returns every coefficient as exactly zero. Its per-origin forecast is also slow (5.5 s).
   - The 8-week window used for timing is also a poor estimation window for washers, because about three and a half of those weeks fall in the washer data gap.
 - [x] How much history should SARIMA be given at each origin, and is that fast enough? All of it, at almost no cost. With fixed parameters, one pass of the model's filter over the whole real series gives a state at every time step, and the forecast from an origin is that state stepped forward 143 times. This shortcut was checked against `statsmodels`' own forecast at three origins and matches exactly. It costs about a millisecond per origin, after one pass of roughly 4 to 15 minutes per series depending on the model's size.
@@ -329,7 +334,7 @@ User decision:
 - The one-step protocol was decided on Dec 10: skipped (see "Why the one-step protocol is skipped").
 - [x] Fine-tuned Chronos-2 goes straight to the long context, with no 80-minute attempt (decided Dec 10).
 - [x] Hall is left out of both Chronos-2 models, and the typical-day profile is not added in its place (decided Dec 10).
-- [x] How should SARIMA be estimated, now that fits are slow? With `statsmodels`, as originally planned (decided Dec 10). There are several days available for training, so long fits run in the background. No hand-written estimator is used. The number of orders tried is whatever finishes in the time available, and the write-up reports it.
+- [x] How should SARIMA be estimated? With `statsmodels`, as originally planned (decided Dec 10). A hand-written faster estimator was built and tried the same day, then dropped once the corrected timings showed `statsmodels` is workable; it also gave slightly biased estimates under our split. Nothing of it remains in the project.
 - None open.
 
 ## Order of work
@@ -341,7 +346,7 @@ All training runs locally on one laptop (RTX 5070 Ti, 12 GB). The target finish 
 - [x] 2. Reproduce hold last value (3.048 / 3.332) and typical day (2.952 / 3.234) on test days, with 9,997 origins. Stop if they do not match. (Done Dec 10: all match.)
 - [x] 3. Resolve the "check in code or docs" questions and report the answers. (Done Dec 10; results are in `setup-test-results.md`.)
 - [ ] 4. Run Chronos-2 zero-shot on validation days at each candidate context length. It exercises the whole pipeline, and the chosen length is reused in step 7.
-- [ ] 5. SARIMA on Bousfield: choose d and D, then run as much of the grid as time allows, in the background, starting early because each fit is slow. Forecast from each origin with the one-pass shortcut (see `setup-test-results.md`).
+- [ ] 5. SARIMA on Bousfield: choose d and D, then train the 16 order combinations per series on all fit days, in the background, and score each on validation days. Start early: the runs take hours in total. Forecast from each origin with the one-pass shortcut (see `setup-test-results.md`).
 - [ ] 6. CNN: run the search, then the seed reruns of the top 3.
 - [ ] 7. Chronos-2: run the fine-tuning search at the context length chosen in step 4.
 - [ ] 8. Freeze every chosen configuration in a commit, then refit each on all 364 training days.

@@ -7,8 +7,9 @@ Run on Dec 10, 2026, on the project laptop (RTX 5070 Ti, 12 GB, under WSL). Thes
 - **The loader and scoring are correct.** The project's own code reproduces all of Matt's baseline numbers exactly.
 - **Chronos-2 zero-shot is fast.** Every validation origin can be forecast in 2 to 13 minutes, depending on how much history the model is given.
 - **Chronos-2 fine-tuning works** with LoRA, a long history and held-out days hidden. At a one-week history it runs about 7,000 steps an hour.
-- **SARIMA is slow to estimate** with `statsmodels`: about 28 seconds per likelihood evaluation. Forecasting from it is cheap.
-- **Decision (Dec 10):** SARIMA stays on `statsmodels` as planned. There are several days available for training, so long fits are acceptable and no hand-written estimator is used.
+- **SARIMA trains slowly but workably** with `statsmodels`: 1.3 minutes per training run on 8 weeks of data and 15.3 minutes on the whole series. Forecasting from it is cheap. Fits must be told to return only the parameters, or the system kills them for memory.
+- **Decision (Dec 10):** SARIMA stays on `statsmodels` as planned, with 16 order combinations per series trained on all fit days.
+- **Correction:** the first version of this file said one SARIMA likelihood evaluation takes 28 seconds and a grid was out of reach. That timing did not reproduce; the real figure is 1.6 seconds. Section 4 has the corrected numbers.
 
 ## 1. Loader check
 
@@ -91,16 +92,21 @@ A batch counts every series, and each hall window is four series (two targets, t
 **Estimation with `statsmodels`** (script: `scripts/step3_sarima_timing.py`)
 
 - Model: SARIMA(1,0,1)x(0,1,1,144) on Bousfield washers, the most recent 8 weeks (8,064 points, 3,632 of them missing because held-out days are hidden).
-- One likelihood evaluation takes 28.3 seconds.
-- A full fit was not run to completion. A fit typically needs on the order of a hundred evaluations, so the estimate is 45 minutes or more per fit. That figure is an estimate, not a measurement.
-- A seasonal autoregressive term doubles the model's internal state (290 instead of 146) and makes each evaluation several times slower.
+- One likelihood evaluation takes 1.6 to 1.9 seconds on the 8 weeks, and 14 to 18 seconds on the whole series (65,520 points, 21,056 missing). Choosing starting values takes 0.2 seconds.
+- A full training run on the 8 weeks takes 1.3 minutes.
+- A full training run on the whole series takes 15.3 minutes.
+- **Memory.** By default `statsmodels` ends a fit by building a results object that stores a 146-by-146 table for every time step: about 12 GB for 8 weeks and far more for the whole series. This machine has 15 GB, and the system killed two runs for it. Every fit must pass `return_params=True`, which skips that object and changes nothing else. The forecasting pass over the whole series must likewise be told not to keep those tables.
+- **The seasonal term sits at the edge of its range.** Both runs estimate the seasonal moving-average term at exactly -1.0 (8 weeks: 0.78, 0.15, -1.0; whole series: 0.77, 0.14, -1.0). That usually means differencing by one day removes more than it should, because the daily pattern is close to fixed. It bears on the choice of D in step 5.
+- **Correction.** The first version of this section reported 28.3 seconds per evaluation and estimated 45 minutes or more per fit. The 28-second timing did not reproduce on any later run and was about 18 times too slow; the cause is unknown. It was reported without being repeated.
+- Every order with a seasonal term has the same internal size (145 or 146 values) when the series is differenced beforehand, so they cost about the same per evaluation. Orders with no seasonal term are tiny and train in seconds. An earlier claim here that a seasonal autoregressive term doubles the size was an assumption and is wrong.
+- The planned grid of 16 order combinations per series is 24 slow runs in all: about 6 hours of background time on the whole series if each takes about as long as this one, or under an hour on 8 weeks.
 - The most recent 8 weeks are a poor window for washers: about three and a half of them fall in the gap in Bousfield's washer data.
 
 **Forecasting from every origin** (script: `scripts/step3_sarima_origin_check.py`)
 
 - With fixed parameters, one pass over the series gives the model's state at every time step. A forecast from any origin is that state stepped forward 143 times.
 - This shortcut gives exactly the same numbers as `statsmodels`' own forecast at three test origins (largest difference 0).
-- It costs about 1 millisecond per origin. The one pass costs 26.5 seconds per 2,016 points at the larger model size, about 14 minutes for the whole series.
+- It costs about 1 millisecond per origin. The one pass costs 26.5 seconds per 2,016 points, about 14 minutes for the whole series. (This pass keeps the differencing inside the model so that it forecasts the series itself, which makes it slower per point than a training evaluation.)
 
 **`statsforecast` as a faster alternative** (script: `scripts/step3_statsforecast_timing.py`, run in a throwaway environment)
 
@@ -108,7 +114,9 @@ A batch counts every series, and each hall window is four series (two targets, t
 - Its per-origin forecast takes 5.5 to 6.8 seconds, which would be over 3 hours for Bousfield's test origins.
 - It is not added to the project.
 
-**Decision:** SARIMA is estimated with `statsmodels` as originally planned. With several days available, long fits run in the background. The number of orders tried is set by how many fits finish in the time available, and the write-up reports that number.
+**Decision:** SARIMA is estimated with `statsmodels` as originally planned: 16 order combinations per series (each of p, q, P, Q is 0 or 1), trained on all of Bousfield's fit days in the background.
+
+**A hand-written estimator was tried and dropped.** On Dec 10 a faster conditional-sum-of-squares estimator was written, because of the wrong 28-second figure. It trained in about a second and matched `statsmodels` when no days were hidden, but with a third of the days hidden its estimates of moving-average terms were biased. Once the timing was corrected there was no reason to keep it, and it was removed.
 
 ## How to rerun
 
@@ -121,4 +129,4 @@ uv run python scripts/step3_sarima_origin_check.py
 uv run --with "statsforecast==1.7.6" python scripts/step3_statsforecast_timing.py
 ```
 
-The first Chronos-2 run downloads the model from Hugging Face. The SARIMA timing script runs for a long time, because it attempts full fits.
+The first Chronos-2 run downloads the model from Hugging Face. The SARIMA timing script runs for a long time, because it does a full training run on the whole series.

@@ -31,7 +31,7 @@ Each entry in the comparison is a full recipe: the model, the shape of the data 
 | **Training method** | Parameters estimated once on Bousfield's training days, then held fixed at every origin | Trained on windows from training days; origins at any 10-minute mark | No training | LoRA fine-tuning with `Chronos2Pipeline.fit`; the library draws training windows at random from each hall's series |
 | **Loss** | Likelihood (the `statsmodels` default) | Absolute error on the fraction, weighted by hall capacity, as Matt's trees | None | Chronos-2's own quantile loss; cannot be changed |
 | **Held-out days in training** | Marked missing | No training target falls on one | Not applicable | Set to missing in the training series |
-| **Chosen on validation** | The four orders p, q, P, Q | Network size, learning rate, dropout, batch size | Context length only | Learning rate and number of steps |
+| **Chosen on validation** | The four orders p, q, P, Q, each 0 or 1 (16 combinations) | Network size, learning rate, dropout, batch size | Context length only | Learning rate and number of steps |
 | **Forecast produced** | All steps to 23:50 from fixed parameters | All 143 steps in one pass | 21 quantiles per step; the median is used | Same as zero-shot |
 | **Matches Matt's setup** | Split, task and scoring only | Split, task, scoring, context, target, loss, and inputs apart from the typical-day profile | Split, task and scoring only | Split, task and scoring only |
 
@@ -46,7 +46,10 @@ Each point gives the choice, the reason, and the evidence. "Forced" means the mo
   - *Evidence:* Bousfield has data on all 455 days (309 fit, 55 validation, 91 test). Fourteen of the 17 halls have only 29 to 63 days. Orchard Downs has slightly more data but pools several laundry rooms and is the worst-scoring hall for every method in Matt's per-hall results.
 - **Long history, not Matt's 80 minutes (forced).** The model's daily season is 144 steps long. Nine values are less than one season, so the seasonal part would have nothing to work from.
 - **Daily season only (chosen).** A season of 144 steps is one day on the 10-minute grid. A weekly season would be 1,008 steps, which is impractical to fit. Weekly patterns are therefore not captured.
-- **Not yet tested:** how long one fit takes. That decides how many orders can be tried and how much training data each fit uses.
+- **Sixteen order combinations, trained on all fit days (chosen).** Each of the four orders is 0 or 1.
+  - *Evidence:* a training run with `statsmodels` takes 15.3 minutes on the whole series, so 16 combinations for two series is about 6 hours, and a larger grid does not fit in the time available.
+  - *Evidence:* the most recent 8 weeks are a poor training window for washers, because about three and a half of them fall in the washer data gap.
+- **Not yet tested:** no orders have been chosen and nothing has been scored.
 
 ### Temporal CNN
 
