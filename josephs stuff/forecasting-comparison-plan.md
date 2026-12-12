@@ -233,7 +233,7 @@ SARIMA models one series at a time. It cannot model washers and dryers jointly o
 - **Call:** `predict(inputs, prediction_length=..., context_length=...)`. A `context_length` above the model's limit is reset to the limit. Missing values in the context are masked, not rejected.
 - **Context:** long. Use real history up to the origin, including earlier held-out days. Halls that started recently have less history than the context length; pass what exists.
 - **Context length:** chosen on validation days from 1 day (144 steps), 1 week (1,008), 4 weeks (4,032) and the model's maximum (8,192). The length with the lowest pooled MAE (washers and dryers averaged) is taken, with no tie-break towards shorter lengths. This is the only thing validation chooses for this model.
-- **Chosen (step 4, Dec 10): 8,192 steps.** Validation MAE is 1.872 washers / 1.845 dryers. The other lengths score 2.701 / 2.908 (1 day), 1.889 / 1.874 (1 week) and 1.874 / 1.849 (4 weeks), so the three long lengths are nearly tied. Full tables are in `step4-zero-shot-results.md`.
+- **Chosen (step 4, Dec 10): 8,192 steps.** Validation MAE is 1.872 washers / 1.845 dryers. The other lengths score 2.701 / 2.908 (1 day), 1.889 / 1.874 (1 week) and 1.874 / 1.849 (4 weeks), so the three long lengths are nearly tied. The tables and charts are in `models/chronos2_zero_shot/select_history_length output/`.
 - **Setup per origin:** forecast washers and dryers of a hall jointly as a multivariate target, with calendar fields as known-future covariates. Hall is not passed as an input (see the section below). The forecast is still made per hall from that hall's own history, so every forecast keeps its hall label.
 - **Horizon:** predict to 23:50 for each origin (variable length), or predict 143 steps and discard steps past 23:50.
 
@@ -263,6 +263,9 @@ Chronos-2 standardises every series it is given, covariates included, by that se
 - **Each hall is a separate series.** Halls are never joined into one series, in training or forecasting. The code that calls the model knows which hall's history it sent, so every forecast is labelled with its hall.
 
 ## Test evaluation and reporting
+
+- **Layout (decided Dec 12): one folder per candidate under `models/`:** `chronos2_zero_shot/`, `chronos2_fine_tuned/`, `sarima/` and `temporal_cnn/`. A candidate's scripts live in its folder and are named for what they do, not by plan step. `scripts/` holds only the step 3 checks of hardware limits and timings.
+- **Output format (decided Dec 12): the same as Matt's scripts.** Every evaluation script writes a folder `<script> output/` next to itself with its log, CSV tables and charts, using `src/josephs_stuff/report.py`. The tables and charts are those of Matt's `meta_eval.py` and `recursive_eval.py`. These files are committed and are the record of a run. Do not write results up by hand in markdown files.
 
 The test days are scored once per model, after every configuration is frozen in a commit.
 
@@ -350,13 +353,13 @@ All training runs locally on one laptop (RTX 5070 Ti, 12 GB). The target finish 
 - [x] 1. Copy the rebuilt datasets into the project folder. Build one shared loader (10-minute grid, day split from `matt_day_split.csv`) and one shared rest-of-day scoring function.
 - [x] 2. Reproduce hold last value (3.048 / 3.332) and typical day (2.952 / 3.234) on test days, with 9,997 origins. Stop if they do not match. (Done Dec 10: all match.)
 - [x] 3. Resolve the "check in code or docs" questions and report the answers. (Done Dec 10; results are in `setup-test-results.md`.)
-- [x] 4. Run Chronos-2 zero-shot on validation days at each of the four candidate context lengths and take the one with the lowest error. It exercises the whole pipeline. The per-length results are kept for the comparison with the fine-tuned model. (Done Dec 10: 8,192 steps chosen, validation MAE 1.872 / 1.845; see `step4-zero-shot-results.md`.)
+- [x] 4. Run Chronos-2 zero-shot on validation days at each of the four candidate context lengths and take the one with the lowest error. It exercises the whole pipeline. The per-length results are kept for the comparison with the fine-tuned model. (Done Dec 10: 8,192 steps chosen, validation MAE 1.872 / 1.845; see `models/chronos2_zero_shot/select_history_length output/`.)
 - [ ] 5. SARIMA on Bousfield: choose d and D, then train the 16 order combinations per series on all fit days, in the background, and score each on validation days. Start early: the runs take hours in total. Forecast from each origin with the one-pass shortcut (see `setup-test-results.md`).
 - [ ] 6. CNN: run the search, then the seed reruns of the top 3.
 - [ ] 7. Chronos-2: run the fine-tuning search at a 1-week context and at a 1-day context (about 2 hours each), and keep the better on validation.
 - [ ] 8. Freeze every chosen configuration in a commit, then refit each on all 364 training days.
 - [ ] 9. Score the test days once per model.
-  - [x] Chronos-2 zero-shot: scored early, on Dec 11, at the user's request, because it had nothing left to choose. Test MAE 1.703 washers / 1.695 dryers, against 1.953 / 1.918 for Matt's stacked trees; see `test-results.md`. Do not score it again, and do not use this number when choosing settings for the other models.
+  - [x] Chronos-2 zero-shot: scored early, on Dec 11, at the user's request, because it had nothing left to choose. Test MAE 1.703 washers / 1.695 dryers, against 1.953 / 1.918 for Matt's stacked trees; see `models/chronos2_zero_shot/test_eval output/`. Do not score it again, and do not use this number when choosing settings for the other models.
 - [ ] 10. Write up the tables, by-horizon errors, plots and caveats. Replace the Bousfield placeholder with Matt's by-horizon numbers first.
 
 If time runs short, drop work in this order: the 1-day fine-tuning search, extra zero-shot context lengths, the CNN seed reruns, then the SARIMA grid (fall back to one hand-picked order).

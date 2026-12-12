@@ -2,7 +2,25 @@
 
 This folder compares four forecasting models against Matt's tree models on washer and dryer availability in the residence halls. The full plan, with Matt's setup and all reference numbers, is in [forecasting-comparison-plan.md](forecasting-comparison-plan.md).
 
-**Status (Dec 10, 2026):** the environment is installed, the shared loader and scoring reproduce Matt's baselines exactly, and the timing checks are done; see [setup-test-results.md](setup-test-results.md). Chronos-2 zero-shot has been run on validation days and its history length chosen; see [step4-zero-shot-results.md](step4-zero-shot-results.md). Zero-shot Chronos-2 has also had its one test-day scoring: 1.703 washers / 1.695 dryers, against 1.953 / 1.918 for Matt's stacked trees; see [test-results.md](test-results.md). No other model has been trained for real or scored on test days yet. The descriptions below are what each model will be, and the evidence is what has been established so far.
+**Status (Dec 12, 2026):** the environment is installed, the shared loader and scoring reproduce Matt's baselines exactly, and the timing checks are done; see [setup-test-results.md](setup-test-results.md). Chronos-2 zero-shot has been run on validation days and its history length chosen; see [`models/chronos2_zero_shot/select_history_length output/`](models/chronos2_zero_shot/select_history_length%20output/). Zero-shot Chronos-2 has also had its one test-day scoring: 1.703 washers / 1.695 dryers, against 1.953 / 1.918 for Matt's stacked trees; see [`models/chronos2_zero_shot/test_eval output/`](models/chronos2_zero_shot/test_eval%20output/). No other model has been trained for real or scored on test days yet. The descriptions below are what each model will be, and the evidence is what has been established so far.
+
+**Where things live.** Each candidate model has its own folder under `models/`, holding its scripts. Every script writes its own results, in the same form as Matt's scripts: a folder named `<script> output/` next to the script, with the log, the tables as CSV files and the charts. Those files are the record of a run; nothing in them is typed in by hand.
+
+| Candidate | Folder |
+| --- | --- |
+| Chronos-2, zero-shot | `models/chronos2_zero_shot/` |
+| Chronos-2, fine-tuned | `models/chronos2_fine_tuned/` (nothing yet) |
+| SARIMA | `models/sarima/` (nothing yet) |
+| Temporal CNN | `models/temporal_cnn/` (nothing yet) |
+
+Code shared by every candidate (loader, scoring, baselines, reporting) is in `src/josephs_stuff/`. The `scripts/` folder holds only the early checks of hardware limits and timings, written up in [setup-test-results.md](setup-test-results.md).
+
+| Script | Output folder | What it holds |
+| --- | --- | --- |
+| `models/chronos2_zero_shot/select_history_length.py` | [`select_history_length output/`](models/chronos2_zero_shot/select_history_length%20output/) | Validation days: Chronos-2 zero-shot at four history lengths, and the chosen length in detail |
+| `models/chronos2_zero_shot/test_eval.py` | [`test_eval output/`](models/chronos2_zero_shot/test_eval%20output/) | Test days: Chronos-2 zero-shot next to Matt's stacked trees and the two baselines |
+
+The tables and charts follow Matt's `meta_eval.py` and `recursive_eval.py`: MAE, RMSE, bias, exactly right and within one machine; overall, by horizon, by horizon band, busy rows, by hall, and by forecast start hour. The shared code is `src/josephs_stuff/report.py`.
 
 ## What "model" means here
 

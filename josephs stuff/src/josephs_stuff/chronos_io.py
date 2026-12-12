@@ -70,3 +70,48 @@ def training_inputs(data: LaundryData, hide_sets: tuple[str, ...]) -> list[dict]
         target[:, hidden[a:]] = np.nan
         inputs.append({"target": target, "past_covariates": calendar(data, np.arange(a, n) * STEP)})
     return inputs
+
+
+_PIPELINE = None
+
+
+def pipeline():
+    """The pretrained model on the GPU, loaded once per run."""
+    global _PIPELINE
+    if _PIPELINE is None:
+        import torch
+        from chronos import Chronos2Pipeline
+        # Fail with an out-of-memory error instead of spilling into slow shared memory (WSL does that silently).
+        torch.cuda.set_per_process_memory_fraction(0.9)
+        _PIPELINE = Chronos2Pipeline.from_pretrained(MODEL_ID, device_map="cuda")
+    return _PIPELINE
+
+
+def forecast(data: LaundryData, origins: Origins, context_steps: int, cache=None, chunk: int = 1024):
+    """Zero-shot forecasts in machines for every origin: ({kind: [n, 143]}, note for the log).
+
+    With `cache` (a path), forecasts made by an earlier run for exactly these origins are loaded
+    instead of being made again; otherwise they are made and saved there.
+    """
+    import time
+    from datetime import datetime
+    if cache is not None and cache.exists():
+        z = np.load(cache)
+        if np.array_equal(z["hall"], origins.hall) and np.array_equal(z["t0"], origins.t0):
+            made = datetime.fromtimestamp(cache.stat().st_mtime).strftime("%Y-%m-%d %H:%M")
+            took = " in %.1f min" % float(z["minutes"]) if "minutes" in z else ""
+            return {k: z[k].astype(np.float64) for k in KINDS}, "loaded from %s (forecast %s%s)" % (cache.name, made, took)
+    t = time.perf_counter()
+    parts = {k: [] for k in KINDS}
+    for a in range(0, len(origins), chunk):
+        mask = np.zeros(len(origins), dtype=bool)
+        mask[a:a + chunk] = True
+        p = predict(pipeline(), data, origins.subset(mask), context_steps)
+        for k in KINDS:
+            parts[k].append(p[k])
+    pred = {k: np.concatenate(v) for k, v in parts.items()}
+    minutes = (time.perf_counter() - t) / 60
+    if cache is not None:
+        cache.parent.mkdir(parents=True, exist_ok=True)
+        np.savez_compressed(cache, hall=origins.hall, t0=origins.t0, minutes=minutes, **{k: pred[k].astype(np.float32) for k in KINDS})
+    return pred, "forecast now in %.1f min" % minutes
