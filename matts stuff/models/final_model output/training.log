@@ -1,0 +1,154 @@
+==== started 2026-12-12 11:55:19 (device cuda) ====
+split: fit 309 days / validation 55 days / test 91 days; rows fit 1795401, validation 385920, test 626260 (0.2 min)
+
+==== stage 1: selection (training on fit days, choices on validation days) ====
+  washers general  800 rounds (1795401 fit rows, 385920 validation rows): fit MAE 0.724, validation MAE 0.812 machines per row (one-step, unrounded)
+  washers busy     179 rounds (36786 fit rows, 12295 validation rows): fit MAE 0.471, validation MAE 0.573 machines per row (one-step, unrounded)
+  dryers general 1845 rounds (1795401 fit rows, 385920 validation rows): fit MAE 0.551, validation MAE 0.643 machines per row (one-step, unrounded)
+  dryers busy     152 rounds (29200 fit rows, 9698 validation rows): fit MAE 0.579, validation MAE 0.675 machines per row (one-step, unrounded)
+  base rounds chosen (0.9 min)
+  out-of-fold folds over the 309 fit days:
+    fold 1: 62 held-out days, 5791 origins (1.5 min)
+    fold 2: 62 held-out days, 5772 origins (2.1 min)
+    fold 3: 62 held-out days, 6785 origins (2.7 min)
+    fold 4: 62 held-out days, 5035 origins (3.3 min)
+    fold 5: 61 held-out days, 5283 origins (3.9 min)
+  validation origins: 6164 (15341 dropped)
+  iteration 1: 2197132 meta rows, meta rounds {'washers': 659, 'dryers': 503}; validation forecast MAE washers 3.0672, dryers 3.0170 (4.9 min)
+  iteration 2: 4394264 meta rows, meta rounds {'washers': 833, 'dryers': 526}; validation forecast MAE washers 2.1519, dryers 2.0981; gain washers +29.8%, dryers +30.5% (6.0 min)
+  iteration 3: 6591396 meta rows, meta rounds {'washers': 1076, 'dryers': 478}; validation forecast MAE washers 2.0972, dryers 2.0199; gain washers +2.5%, dryers +3.7% (7.4 min)
+  iteration 4: 8788528 meta rows, meta rounds {'washers': 694, 'dryers': 366}; validation forecast MAE washers 2.0844, dryers 2.0033; gain washers +0.6%, dryers +0.8% (8.8 min)
+  stopping: no machine type improved validation MAE by >= 1%
+  chosen meta iteration: {'washers': 4, 'dryers': 4} (8.8 min)
+
+  validation metrics, chosen configuration:
+  validation forecast: 55 days -> 6164 origins (15341 dropped), 474628 scored points per machine type (7s)
+  validation spot: 385920 rows (1s)
+
+==== stage 2: refit on all 364 training days ====
+  final base models fitted (9.8 min)
+    fold 1: 73 held-out days, 6371 origins (10.6 min)
+    fold 2: 73 held-out days, 7813 origins (11.3 min)
+    fold 3: 73 held-out days, 7792 origins (12.1 min)
+    fold 4: 73 held-out days, 6736 origins (12.8 min)
+    fold 5: 72 held-out days, 6118 origins (13.6 min)
+  refit iteration 1: 2671760 meta rows, rounds {'washers': 659, 'dryers': 503} (14.4 min)
+  refit iteration 2: 5343520 meta rows, rounds {'washers': 833, 'dryers': 526} (15.5 min)
+  refit iteration 3: 8015280 meta rows, rounds {'washers': 1076, 'dryers': 478} (16.9 min)
+  refit iteration 4: 10687040 meta rows, rounds {'washers': 694, 'dryers': 366} (18.0 min)
+  models saved to final_model output\models (18.1 min)
+
+==== stage 3: test on the 91 held-out days (final models, typical tables from all training days) ====
+  test forecast: 91 days -> 9997 origins (25584 dropped), 769319 scored points per machine type (7s)
+  test spot: 626260 rows (2s)
+
+
+## Rest-of-day forecast, validation days, all halls
+
+| Method | washers all | dryers all | 10 min W / D | 30 min W / D | 60 min W / D | 120 min W / D | 180 min W / D | 360 min W / D | 720 min W / D |
+|---|---|---|---|---|---|---|---|---|---|
+| Stacked model | 2.084 | 2.003 | 0.891 / 0.688 | 1.518 / 1.031 | 1.732 / 1.444 | 1.727 / 1.735 | 1.741 / 1.764 | 1.833 / 1.853 | 2.512 / 2.370 |
+| Hold last value | 3.183 | 3.460 | 0.803 / 0.736 | 1.675 / 1.457 | 2.156 / 2.157 | 2.335 / 2.426 | 2.583 / 2.728 | 3.383 / 3.842 | 3.974 / 4.388 |
+| Typical day | 2.984 | 3.240 | 2.610 / 2.968 | 2.679 / 2.988 | 2.640 / 2.996 | 2.577 / 2.959 | 2.515 / 2.884 | 2.449 / 2.695 | 3.345 / 3.466 |
+
+## Rest-of-day forecast, test days, all halls
+
+| Method | washers all | dryers all | 10 min W / D | 30 min W / D | 60 min W / D | 120 min W / D | 180 min W / D | 360 min W / D | 720 min W / D |
+|---|---|---|---|---|---|---|---|---|---|
+| Stacked model | 1.991 | 1.932 | 0.805 / 0.635 | 1.385 / 0.969 | 1.580 / 1.349 | 1.609 / 1.622 | 1.623 / 1.670 | 1.777 / 1.814 | 2.439 / 2.318 |
+| Hold last value | 3.048 | 3.332 | 0.762 / 0.699 | 1.589 / 1.386 | 2.002 / 2.079 | 2.192 / 2.278 | 2.416 / 2.612 | 3.247 / 3.686 | 3.798 / 4.206 |
+| Typical day | 2.952 | 3.234 | 2.600 / 2.969 | 2.648 / 2.958 | 2.625 / 2.992 | 2.571 / 2.949 | 2.494 / 2.879 | 2.429 / 2.685 | 3.348 / 3.482 |
+
+## Rest-of-day forecast, test days, by group of halls (washers / dryers MAE)
+
+| Group | Stacked model | Hold last value | Typical day | Points |
+|---|---|---|---|---|
+| Bousfield | 1.738 / 1.604 | 2.360 / 2.280 | 2.114 / 2.002 | 160506 |
+| 3 long-history halls | 2.318 / 2.242 | 3.566 / 3.847 | 3.286 / 3.527 | 480646 |
+| 14 short-history halls | 1.446 / 1.415 | 2.186 / 2.474 | 2.396 / 2.744 | 288673 |
+| All halls | 1.991 / 1.932 | 3.048 / 3.332 | 2.952 / 3.234 | 769319 |
+
+Groups as in Joseph's tables; they overlap (Bousfield is one of the 3 long-history halls).
+
+## Bousfield (SARIMA comparison), validation days
+
+| Method | washers all | dryers all | 10 min W / D | 30 min W / D | 60 min W / D | 120 min W / D | 180 min W / D | 360 min W / D | 720 min W / D |
+|---|---|---|---|---|---|---|---|---|---|
+| Stacked model | 1.760 | 1.451 | 0.655 / 0.452 | 1.225 / 0.721 | 1.529 / 1.093 | 1.474 / 1.281 | 1.454 / 1.282 | 1.506 / 1.285 | 2.221 / 1.688 |
+| Hold last value | 2.421 | 2.052 | 0.651 / 0.478 | 1.417 / 0.953 | 1.890 / 1.503 | 1.924 / 1.669 | 2.024 / 1.689 | 2.468 / 2.083 | 3.011 / 2.439 |
+| Typical day | 2.215 | 1.956 | 1.923 / 1.769 | 1.897 / 1.782 | 2.025 / 1.806 | 1.958 / 1.778 | 1.894 / 1.712 | 1.818 / 1.526 | 2.567 / 2.036 |
+
+## Bousfield (SARIMA comparison), test days
+
+| Method | washers all | dryers all | 10 min W / D | 30 min W / D | 60 min W / D | 120 min W / D | 180 min W / D | 360 min W / D | 720 min W / D |
+|---|---|---|---|---|---|---|---|---|---|
+| Stacked model | 1.738 | 1.604 | 0.640 / 0.469 | 1.163 / 0.830 | 1.419 / 1.196 | 1.434 / 1.326 | 1.442 / 1.377 | 1.549 / 1.432 | 2.210 / 1.908 |
+| Hold last value | 2.360 | 2.280 | 0.601 / 0.511 | 1.339 / 1.087 | 1.750 / 1.561 | 1.843 / 1.662 | 1.993 / 1.849 | 2.462 / 2.364 | 2.924 / 2.854 |
+| Typical day | 2.114 | 2.002 | 1.886 / 1.884 | 1.846 / 1.861 | 1.937 / 1.861 | 1.890 / 1.817 | 1.817 / 1.763 | 1.769 / 1.608 | 2.489 / 2.147 |
+
+## Spot prediction (one step, 10 minutes ahead of real history), validation days
+
+| Method | washers MAE | washers RMSE | washers BIAS | dryers MAE | dryers RMSE | dryers BIAS |
+|---|---|---|---|---|---|---|
+| Stacked model | 0.909 | 1.677 | 0.150 | 0.688 | 1.288 | 0.101 |
+| General base model | 0.789 | 1.605 | 0.126 | 0.619 | 1.220 | 0.076 |
+| 10 minutes ago | 0.818 | 1.710 | 0.003 | 0.727 | 1.475 | 0.002 |
+| Typical day | 2.714 | 4.266 | 1.307 | 3.036 | 4.738 | 1.339 |
+
+## Spot prediction (one step, 10 minutes ahead of real history), test days
+
+| Method | washers MAE | washers RMSE | washers BIAS | dryers MAE | dryers RMSE | dryers BIAS |
+|---|---|---|---|---|---|---|
+| Stacked model | 0.826 | 1.580 | 0.117 | 0.645 | 1.255 | 0.069 |
+| General base model | 0.736 | 1.538 | 0.113 | 0.590 | 1.195 | 0.059 |
+| 10 minutes ago | 0.767 | 1.640 | 0.001 | 0.694 | 1.447 | 0.002 |
+| Typical day | 2.675 | 4.192 | 1.110 | 3.017 | 4.654 | 1.060 |
+
+Reference: blend_gb.py, the best earlier one-step model, scored 0.738 washers / 0.592 dryers on the same test rows.
+
+## Checks against Joseph's reproduced numbers
+
+| Check | Got | Expected | Result |
+|---|---|---|---|
+| test origins | 9997 | 9997 | PASS |
+| test scored points, washers | 769319 | 769319 | PASS |
+| test Bousfield points, washers | 160506 | 160506 | PASS |
+| test hold last value, washers | 3.0479 | 3.048 | PASS |
+| test typical day, washers | 2.9519 | 2.952 | PASS |
+| test Bousfield hold last value, washers | 2.36 | 2.36 | PASS |
+| test spot 10 minutes ago, washers | 0.7672 | 0.767 | PASS |
+| test scored points, dryers | 769319 | 769319 | PASS |
+| test Bousfield points, dryers | 160506 | 160506 | PASS |
+| test hold last value, dryers | 3.3321 | 3.332 | PASS |
+| test typical day, dryers | 3.2336 | 3.234 | PASS |
+| test Bousfield hold last value, dryers | 2.28 | 2.28 | PASS |
+| test spot 10 minutes ago, dryers | 0.6936 | 0.694 | PASS |
+| test 3 long-history halls points | 480646 | 480646 | PASS |
+| test 3 long-history halls hold last value, washers | 3.5657 | 3.566 | PASS |
+| test 3 long-history halls hold last value, dryers | 3.8471 | 3.847 | PASS |
+| test 14 short-history halls points | 288673 | 288673 | PASS |
+| test 14 short-history halls hold last value, washers | 2.1857 | 2.186 | PASS |
+| test 14 short-history halls hold last value, dryers | 2.4744 | 2.474 | PASS |
+| validation origins | 6164 | 6164 | PASS |
+| validation scored points, washers | 474628 | 474628 | PASS |
+| validation hold last value, washers | 3.1827 | 3.183 | PASS |
+| validation typical day, washers | 2.9845 | 2.984 | PASS |
+| validation scored points, dryers | 474628 | 474628 | PASS |
+| validation hold last value, dryers | 3.46 | 3.46 | PASS |
+| validation typical day, dryers | 3.2402 | 3.24 | PASS |
+
+## Caveats
+
+- Random days, not a forecast of the future: models train on days after some test days.
+- Bousfield's washer data has a five-week gap (about Aug 24 - Sep 27, 2026; every washer shows as free). It covers 24 fit, 4 validation and 7 test days and affects every model's Bousfield washer results.
+- The stacked model sees 80 minutes of history plus a typical-day profile built from training days.
+
+
+saved final_model output\test_by_horizon.png
+saved final_model output\bousfield_by_horizon.png
+saved final_model output\training_base_curves.png
+saved final_model output\validation_by_iteration.png
+saved final_model output\example_forecast_bousfield.png
+
+checks: 26 PASS, 0 FAIL
+==== finished 2026-12-12 12:13:49 (18.5 min) ====

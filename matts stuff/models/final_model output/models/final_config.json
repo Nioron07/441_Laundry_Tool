@@ -1,0 +1,99 @@
+{
+  "split_days": {
+    "fit": 309,
+    "validation": 55,
+    "test": 91
+  },
+  "base_features": [
+    "minute",
+    "hour",
+    "day",
+    "day_of_week",
+    "month",
+    "hall",
+    "washers_available_fraction_10m_ago",
+    "washers_available_fraction_30m_ago",
+    "washers_available_fraction_60m_ago",
+    "washers_available_fraction_90m_ago",
+    "dryers_available_fraction_10m_ago",
+    "dryers_available_fraction_30m_ago",
+    "dryers_available_fraction_60m_ago",
+    "dryers_available_fraction_90m_ago",
+    "washers_typical",
+    "dryers_typical",
+    "washers_dev",
+    "dryers_dev",
+    "washers_trend",
+    "dryers_trend"
+  ],
+  "meta_features": [
+    "gen",
+    "busy",
+    "typ",
+    "horizon",
+    "hour",
+    "day_of_week",
+    "hall",
+    "cap",
+    "origin_count",
+    "origin_dev",
+    "origin_trend"
+  ],
+  "meta_base_margin": "gen",
+  "base_params": {
+    "washers": {
+      "max_depth": 6,
+      "learning_rate": 0.05,
+      "min_child_weight": 1000,
+      "subsample": 0.5,
+      "colsample_bynode": 0.8
+    },
+    "dryers": {
+      "max_depth": 6,
+      "learning_rate": 0.05,
+      "min_child_weight": 1000,
+      "subsample": 0.8,
+      "colsample_bynode": 0.8
+    }
+  },
+  "base_rounds": {
+    "washers": {
+      "general": 800,
+      "busy": 179
+    },
+    "dryers": {
+      "general": 1845,
+      "busy": 152
+    }
+  },
+  "meta_params": {
+    "max_depth": 6,
+    "learning_rate": 0.1,
+    "subsample": 0.8,
+    "colsample_bynode": 0.8,
+    "min_child_weight": 50
+  },
+  "meta_iteration": {
+    "washers": 4,
+    "dryers": 4
+  },
+  "meta_rounds_per_iteration": [
+    {
+      "washers": 659,
+      "dryers": 503
+    },
+    {
+      "washers": 833,
+      "dryers": 526
+    },
+    {
+      "washers": 1076,
+      "dryers": 478
+    },
+    {
+      "washers": 694,
+      "dryers": 366
+    }
+  ],
+  "trained": "2026-12-12T12:13:23"
+}
