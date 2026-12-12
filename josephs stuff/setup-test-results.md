@@ -89,6 +89,8 @@ A batch counts every series, and each hall window is four series (two targets, t
 
 ## 4. SARIMA
 
+**SARIMA was dropped on Dec 12 and never trained for real.** The three scripts named in this section, the `models/sarima/` folder and the `statsmodels` package were removed from the project that day; the scripts remain in the git history. The measurements below are kept as the record of why.
+
 **Estimation with `statsmodels`** (script: `scripts/step3_sarima_timing.py`)
 
 - Model: SARIMA(1,0,1)x(0,1,1,144) on Bousfield washers, the most recent 8 weeks (8,064 points, 3,632 of them missing because held-out days are hidden).
@@ -124,9 +126,6 @@ A batch counts every series, and each hall window is four series (two targets, t
 uv run python -m josephs_stuff.check_baselines
 uv run python scripts/step3_chronos_timing.py zero
 uv run python scripts/step3_chronos_timing.py tune
-uv run python scripts/step3_sarima_timing.py
-uv run python scripts/step3_sarima_origin_check.py
-uv run --with "statsforecast==1.7.6" python scripts/step3_statsforecast_timing.py
 ```
 
-The first Chronos-2 run downloads the model from Hugging Face. The SARIMA timing script runs for a long time, because it does a full training run on the whole series.
+The first Chronos-2 run downloads the model from Hugging Face. The SARIMA scripts are no longer in the project.

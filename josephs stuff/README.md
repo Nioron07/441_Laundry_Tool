@@ -10,7 +10,7 @@ This folder compares four forecasting models against Matt's tree models on washe
 | --- | --- |
 | Chronos-2, zero-shot | `models/chronos2_zero_shot/` |
 | Chronos-2, fine-tuned | `models/chronos2_fine_tuned/` (nothing yet) |
-| SARIMA | `models/sarima/` (nothing yet) |
+| SARIMA | Dropped on Dec 12, not run (see below) |
 | Temporal CNN | `models/temporal_cnn/` (nothing yet) |
 
 Code shared by every candidate (loader, scoring, baselines, reporting) is in `src/josephs_stuff/`. The `scripts/` folder holds only the early checks of hardware limits and timings, written up in [setup-test-results.md](setup-test-results.md).
@@ -36,7 +36,7 @@ Each entry in the comparison is a full recipe: the model, the shape of the data 
 
 ## Model descriptions
 
-| | SARIMA | Temporal CNN | Chronos-2, zero-shot | Chronos-2, fine-tuned |
+| | SARIMA (dropped Dec 12, not run) | Temporal CNN | Chronos-2, zero-shot | Chronos-2, fine-tuned |
 | --- | --- | --- | --- | --- |
 | **What it is** | Classical statistical model with a daily season | Small convolutional network, trained from scratch | Pretrained forecasting model (`amazon/chronos-2`), used as published | The same pretrained model, adapted to our data with LoRA |
 | **Halls covered** | Bousfield only | All 17 | All 17 | All 17 |
@@ -58,6 +58,8 @@ Each entry in the comparison is a full recipe: the model, the shape of the data 
 Each point gives the choice, the reason, and the evidence. "Forced" means the model or library left no alternative. "Chosen" means there was an alternative and this one was picked.
 
 ### SARIMA
+
+**Dropped on Dec 12; no SARIMA model was trained or scored.** The search was changed on Dec 12 to choose all six settings (p, d, q, P, D, Q, each 0 or 1) on validation days, like every other model's settings. That is 128 runs, 96 of them slow. One measured training run on the whole series takes 15.3 minutes, so training alone is about 24 hours of CPU time, with the scoring passes on top, and the hard deadline is Dec 13. The points below describe what SARIMA would have been.
 
 - **One hall, one machine type per model (forced).** SARIMA describes a single series. It cannot share information across halls or model washers and dryers together.
 - **Bousfield (chosen).** It is one of only three halls with the full history, and it behaves like an ordinary hall.
@@ -123,7 +125,7 @@ We are proceeding as originally planned given the time constraints: Bousfield st
 - **Only the CNN matches Matt's 80 minutes.** SARIMA and both Chronos-2 models see far more history. If Chronos-2 beats the trees, part of that may come from the longer history and not from the model.
 - **Fine-tuning is limited to a history of one week or less** by the 12 GB GPU, while zero-shot can use up to about 57 days. The two Chronos-2 models may therefore be compared at different history lengths.
 - **A 1-day history loses the weekday.** Zero-shot Chronos-2 is about 0.9 machines worse with it than with a week. It is still one of the two lengths the fine-tuned model tries.
-- **SARIMA covers one hall.** Its score is comparable only in the Bousfield table, where every other model is also reported on Bousfield alone.
+- **SARIMA is not in the comparison.** It was dropped on Dec 12 because its search would not finish before the deadline.
 
 ## Setup
 
@@ -134,4 +136,4 @@ uv sync
 uv run python your_script.py
 ```
 
-Packages: `numpy`, `pandas`, `torch`, `chronos-forecasting` (pinned below 3.0), `peft`, `statsmodels`, `matplotlib`. Version 3.0 of `chronos-forecasting` was released on Dec 4, 2026 with a new Chronos-3 model; it is excluded as too new to build on before the deadline. The data files and `matt_day_split.csv` are not in the repository; the plan explains how the data files are rebuilt and how the split was drawn.
+Packages: `numpy`, `pandas`, `torch`, `chronos-forecasting` (pinned below 3.0), `peft`, `matplotlib`. (`statsmodels` was removed on Dec 12 when SARIMA was dropped.) Version 3.0 of `chronos-forecasting` was released on Dec 4, 2026 with a new Chronos-3 model; it is excluded as too new to build on before the deadline. The data files and `matt_day_split.csv` are not in the repository; the plan explains how the data files are rebuilt and how the split was drawn.
