@@ -1,0 +1,46 @@
+"""The temporal CNN itself: the network, built by hand from torch modules.
+
+Everything around it (data, loss, training loop, validation, search) is in
+src/josephs_stuff/cnn.py; train.py and search.py build this class through cnn.build().
+
+Design (the plan's "Temporal CNN" section; residual blocks as in Bai, Kolter and Koltun (2018),
+"An Empirical Evaluation of Generic Convolutional and Recurrent Networks for Sequence Modeling",
+arXiv:1803.01271, section 3.4):
+
+  1. History encoder: convolutions over the 9 history steps (2 channels: washers, dryers), reduced
+     to one vector per forecast.
+  2. Forecast timeline: a 143-step sequence in which every step holds its own `future` features,
+     the history vector and the hall embedding. Convolutions along it give 2 values per step.
+  3. Each stack is made of residual blocks. One block: two convolutions with weight normalisation,
+     each followed by ReLU and dropout, plus a skip connection that adds the block's input to its
+     output (through a 1x1 convolution when the channel counts differ). Block i uses dilation 2**i.
+  4. The output layer has no activation.
+"""
+import torch
+from torch import nn
+
+
+class TemporalCNN(nn.Module):
+    def __init__(self, n_halls: int, n_future: int, channels: int, kernel_size: int, dropout: float,
+                 hall_embedding: int, history_levels: int, timeline_levels: int):
+        """
+        n_halls           number of hall codes (the size of the hall embedding table)
+        n_future          number of rows in `future` (23)
+        channels          filters per convolution                      (searched)
+        kernel_size       time steps one filter covers                 (searched)
+        dropout           share of activations zeroed in training      (searched)
+        hall_embedding    length of the learned vector per hall        (searched)
+        history_levels    residual blocks in the history encoder; enough for it to see all 9 steps
+        timeline_levels   residual blocks in the forecast timeline; enough for it to see all 143 steps
+        """
+        super().__init__()
+        raise NotImplementedError("the network is not written yet")
+
+    def forward(self, history: torch.Tensor, hall: torch.Tensor, future: torch.Tensor) -> torch.Tensor:
+        """
+        history  [B, 2, 9]     fraction of washers / dryers free at the 9 marks ending at the origin, oldest first
+        hall     [B] int64     hall code
+        future   [B, 23, 143]  known-in-advance features of each forecast step
+        returns  [B, 2, 143]   forecast fraction of washers / dryers free at each step (no activation)
+        """
+        raise NotImplementedError("the network is not written yet")

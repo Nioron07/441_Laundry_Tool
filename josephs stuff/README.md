@@ -11,7 +11,7 @@ This folder compares four forecasting models against Matt's tree models on washe
 | Chronos-2, zero-shot | `models/chronos2_zero_shot/` |
 | Chronos-2, fine-tuned | `models/chronos2_fine_tuned/` (scripts written Dec 12; nothing trained yet) |
 | SARIMA | Dropped on Dec 12, not run (see below) |
-| Temporal CNN | `models/temporal_cnn/` (nothing yet) |
+| Temporal CNN | `models/temporal_cnn/` (scripts written Dec 12; the network itself is not written yet) |
 
 Code shared by every candidate (loader, scoring, baselines, reporting) is in `src/josephs_stuff/`. The `scripts/` folder holds only the early checks of hardware limits and timings, written up in [setup-test-results.md](setup-test-results.md).
 
@@ -84,9 +84,10 @@ Each point gives the choice, the reason, and the evidence. "Forced" means the mo
   - It trains on 10-minute marks; Matt's trees train on every minute.
 - **No typical-day profile (chosen).** Matt's stacked trees get a typical-day profile per hall as an input. The CNN does not, to keep it simple. This is stated wherever the two are compared.
 - **Two-stage network (chosen, Dec 12).** Convolutions over the 9 history steps give one vector. That vector, the hall embedding and each forecast step's calendar features form a 143-step sequence, and convolutions along it give the forecast for washers and dryers.
-  - *Reason:* the weights are shared across forecast steps, so a time of day is learned once whatever the origin. The alternative of one long sequence of past and future steps needs a receptive field of about 150 steps, which is hard to train without skip connections.
+  - *Reason:* the weights are shared across forecast steps, so a time of day is learned once whatever the origin. The alternative of one long sequence of past and future steps needs a receptive field of about 150 steps, so a deeper network than this design.
 - **ReLU and weight normalisation (chosen, Dec 12),** as in Bai, Kolter and Koltun (2018), "An Empirical Evaluation of Generic Convolutional and Recurrent Networks for Sequence Modeling", arXiv:1803.01271, section 3.4.
-  - *Differences from that paper:* no skip connections, and all forecast steps come out in one pass.
+  - *Skip connections (added Dec 12):* each stack is made of the paper's residual blocks: two convolutions, with the block's input added to its output. An earlier decision that day left them out.
+  - *Difference from that paper:* all forecast steps come out in one pass.
 - **No activation on the output layer (chosen, Dec 12).** Predictions may fall outside 0 to 1; the scoring protocol clips them.
 - **AdamW, constant learning rate, default weight decay (chosen, Dec 12).** Weight decay is left at the `torch.optim.AdamW` default (0.01) and not searched, for simplicity.
 - **Not yet tested:** everything. No network has been trained.
