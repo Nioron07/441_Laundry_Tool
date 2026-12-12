@@ -222,6 +222,12 @@ SARIMA models one series at a time. It cannot model washers and dryers jointly o
 - **Output:** all 143 steps directly in one pass, with the loss masked for steps past 23:50.
 - **Loss:** capacity-weighted absolute error on the fraction, as Matt's trees use.
 - **Training windows:** origins may be any 10-minute mark on a fit day, not only on the hour, to get more samples. (Hourly origins alone give 28,666 on fit days.) Targets must lie on fit days.
+- **Architecture (decided Dec 12):** two stages.
+  - *History encoder:* convolutions over the 9 history steps (2 channels: washers, dryers), reduced to one vector.
+  - *Forecast timeline:* a 143-step sequence in which each step holds its own calendar features, the history vector and the hall embedding. Convolutions run along it and give two values per step (washers, dryers). The weights are shared across steps, so a time of day is learned once whatever the origin.
+  - *Considered and not chosen:* a fully connected output from the history vector with no forecast timeline, and one long sequence of the 9 past and 143 future steps (it needs a receptive field of about 150 steps, which is hard to train without skip connections).
+- **Layers (decided Dec 12):** ReLU after each convolution and weight normalisation on the convolution filters, both as in Bai, Kolter and Koltun (2018), "An Empirical Evaluation of Generic Convolutional and Recurrent Networks for Sequence Modeling", arXiv:1803.01271, section 3.4. No skip connections, which differs from that paper's residual blocks. Still open: whether the output layer has a sigmoid or no activation.
+- **Optimiser (decided Dec 12):** AdamW with a constant learning rate and no schedule. Weight decay is the default of `torch.optim.AdamW` (0.01 in the installed `torch` 2.15.0) and is not searched, for simplicity.
 - **Search:** random search (Optuna or similar), time-boxed to about 3 hours; aim for 15 or more trials.
 - **Space:** learning rate 1e-4 to 1e-2 (log scale); 16, 32 or 64 channels; kernel 3 or 5; depth and dilation set to cover the 9-step history and the calendar sequence; dropout 0 to 0.3; batch size 128, 256 or 512; hall embedding size 4 or 8.
 - **Early stopping:** on validation-day loss, patience about 10 epochs. Record the best epoch.

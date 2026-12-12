@@ -81,6 +81,11 @@ Each point gives the choice, the reason, and the evidence. "Forced" means the mo
   - It produces all 143 steps at once; Matt's trees step forward 10 minutes at a time and feed back their own predictions.
   - It trains on 10-minute marks; Matt's trees train on every minute.
 - **No typical-day profile (chosen).** Matt's stacked trees get a typical-day profile per hall as an input. The CNN does not, to keep it simple. This is stated wherever the two are compared.
+- **Two-stage network (chosen, Dec 12).** Convolutions over the 9 history steps give one vector. That vector, the hall embedding and each forecast step's calendar features form a 143-step sequence, and convolutions along it give the forecast for washers and dryers.
+  - *Reason:* the weights are shared across forecast steps, so a time of day is learned once whatever the origin. The alternative of one long sequence of past and future steps needs a receptive field of about 150 steps, which is hard to train without skip connections.
+- **ReLU and weight normalisation (chosen, Dec 12),** as in Bai, Kolter and Koltun (2018), "An Empirical Evaluation of Generic Convolutional and Recurrent Networks for Sequence Modeling", arXiv:1803.01271, section 3.4.
+  - *Differences from that paper:* no skip connections, and all forecast steps come out in one pass.
+- **AdamW, constant learning rate, default weight decay (chosen, Dec 12).** Weight decay is left at the `torch.optim.AdamW` default (0.01) and not searched, for simplicity.
 - **Not yet tested:** everything. No network has been trained.
 
 ### Chronos-2, zero-shot
