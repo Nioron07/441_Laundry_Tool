@@ -24,10 +24,10 @@ arXiv:1803.01271, section 3.4):
      and concatenated with `future` along the channel axis.
   6. The output layer is a 1x1 convolution with no activation.
 """
+
 import torch
 from torch import nn
 from torch.nn.utils.parametrizations import weight_norm
-from collections import OrderedDict
 
 class ResidualBlock(nn.Module):
     def __init__(self, in_, out, kernel_size, dilation, dropout):
@@ -74,20 +74,20 @@ class TemporalCNN(nn.Module):
         history_stack = []
         for i in range(history_levels):
             c_0 = channels if i != 0 else 2
-            dialation = 2**i
+            dilation = 2**i
             
-            history_stack.append(ResidualBlock(c_0, channels, kernel_size, dialation, dropout))
+            history_stack.append(ResidualBlock(c_0, channels, kernel_size, dilation, dropout))
 
         timeline_stack = []
         for i in range(timeline_levels):
-            c_0 = channels if i != 0 else 23 + channels + hall_embedding
-            dialation = 2**i
+            c_0 = channels if i != 0 else n_future + channels + hall_embedding
+            dilation = 2**i
             
-            timeline_stack.append(ResidualBlock(c_0, channels, kernel_size, dialation, dropout))
+            timeline_stack.append(ResidualBlock(c_0, channels, kernel_size, dilation, dropout))
             
-        self.history_stack = nn.ModuleList(history_stack)
+        self.history_stack = nn.Sequential(*history_stack)
         self.hall_embedding = nn.Embedding(n_halls, hall_embedding)
-        self.timeline_stack = nn.ModuleList(timeline_stack)
+        self.timeline_stack = nn.Sequential(*timeline_stack)
         self.conv1x1 = nn.Conv1d(channels, 2, 1)
 
     def forward(self, history: torch.Tensor, hall: torch.Tensor, future: torch.Tensor) -> torch.Tensor:
@@ -98,11 +98,11 @@ class TemporalCNN(nn.Module):
         returns  [B, 2, 143]   forecast fraction of washers / dryers free at each step (no activation)
         """
 
-        history = self.history_stack(history)[:, :, -1][:, :, None].expand(-1, -1, 143)
-        hall = self.hall_embedding(hall)[:, :, None].expand(-1, -1, 143)
+        history = self.history_stack(history)[:, :, -1][:, :, None].expand(-1, -1, future.shape[2])
+        hall = self.hall_embedding(hall)[:, :, None].expand(-1, -1, future.shape[2])
         joined = torch.cat([history, hall, future], dim=1)
 
         joined = self.timeline_stack(joined)
         joined = self.conv1x1(joined)
         
-        raise joined
+        return joined
