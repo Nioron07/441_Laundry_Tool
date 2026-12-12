@@ -85,6 +85,7 @@ Each point gives the choice, the reason, and the evidence. "Forced" means the mo
   - *Reason:* the weights are shared across forecast steps, so a time of day is learned once whatever the origin. The alternative of one long sequence of past and future steps needs a receptive field of about 150 steps, which is hard to train without skip connections.
 - **ReLU and weight normalisation (chosen, Dec 12),** as in Bai, Kolter and Koltun (2018), "An Empirical Evaluation of Generic Convolutional and Recurrent Networks for Sequence Modeling", arXiv:1803.01271, section 3.4.
   - *Differences from that paper:* no skip connections, and all forecast steps come out in one pass.
+- **No activation on the output layer (chosen, Dec 12).** Predictions may fall outside 0 to 1; the scoring protocol clips them.
 - **AdamW, constant learning rate, default weight decay (chosen, Dec 12).** Weight decay is left at the `torch.optim.AdamW` default (0.01) and not searched, for simplicity.
 - **Not yet tested:** everything. No network has been trained.
 
