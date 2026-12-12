@@ -169,7 +169,7 @@ Where Matt's detailed results live:
 | Typical day (baseline) | All halls | None | Hall, weekday, hour | Median profile from training days |
 | SARIMA | Bousfield, both machine types | Long (days of that series) | None | Fit from scratch |
 | Temporal CNN | All halls, one global model | 80 minutes, as Matt | Other machine type's past, calendar, hall | Trained from scratch |
-| Chronos-2 (120M), zero-shot | All halls | Long, length chosen on validation | Other machine type, calendar; no hall input | No |
+| Chronos-2 (120M), zero-shot | All halls | Long: 8,192 steps (about 57 days), chosen on validation | Other machine type, calendar; no hall input | No |
 | Chronos-2 (120M), fine-tuned | All halls | Long, its own length chosen on validation (1 day or 1 week) | Same as zero-shot | Pretrained weights adapted (LoRA) |
 | Matt's stacked trees | All halls | 80 minutes | Other machine type, calendar, hall, typical-day profile | Already done; numbers taken from his logs |
 
@@ -233,6 +233,7 @@ SARIMA models one series at a time. It cannot model washers and dryers jointly o
 - **Call:** `predict(inputs, prediction_length=..., context_length=...)`. A `context_length` above the model's limit is reset to the limit. Missing values in the context are masked, not rejected.
 - **Context:** long. Use real history up to the origin, including earlier held-out days. Halls that started recently have less history than the context length; pass what exists.
 - **Context length:** chosen on validation days from 1 day (144 steps), 1 week (1,008), 4 weeks (4,032) and the model's maximum (8,192). The length with the lowest pooled MAE (washers and dryers averaged) is taken, with no tie-break towards shorter lengths. This is the only thing validation chooses for this model.
+- **Chosen (step 4, Dec 10): 8,192 steps.** Validation MAE is 1.872 washers / 1.845 dryers. The other lengths score 2.701 / 2.908 (1 day), 1.889 / 1.874 (1 week) and 1.874 / 1.849 (4 weeks), so the three long lengths are nearly tied. Full tables are in `step4-zero-shot-results.md`.
 - **Setup per origin:** forecast washers and dryers of a hall jointly as a multivariate target, with calendar fields as known-future covariates. Hall is not passed as an input (see the section below). The forecast is still made per hall from that hall's own history, so every forecast keeps its hall label.
 - **Horizon:** predict to 23:50 for each origin (variable length), or predict 143 steps and discard steps past 23:50.
 
@@ -349,7 +350,7 @@ All training runs locally on one laptop (RTX 5070 Ti, 12 GB). The target finish 
 - [x] 1. Copy the rebuilt datasets into the project folder. Build one shared loader (10-minute grid, day split from `matt_day_split.csv`) and one shared rest-of-day scoring function.
 - [x] 2. Reproduce hold last value (3.048 / 3.332) and typical day (2.952 / 3.234) on test days, with 9,997 origins. Stop if they do not match. (Done Dec 10: all match.)
 - [x] 3. Resolve the "check in code or docs" questions and report the answers. (Done Dec 10; results are in `setup-test-results.md`.)
-- [ ] 4. Run Chronos-2 zero-shot on validation days at each of the four candidate context lengths and take the one with the lowest error. It exercises the whole pipeline. The per-length results are kept for the comparison with the fine-tuned model.
+- [x] 4. Run Chronos-2 zero-shot on validation days at each of the four candidate context lengths and take the one with the lowest error. It exercises the whole pipeline. The per-length results are kept for the comparison with the fine-tuned model. (Done Dec 10: 8,192 steps chosen, validation MAE 1.872 / 1.845; see `step4-zero-shot-results.md`.)
 - [ ] 5. SARIMA on Bousfield: choose d and D, then train the 16 order combinations per series on all fit days, in the background, and score each on validation days. Start early: the runs take hours in total. Forecast from each origin with the one-pass shortcut (see `setup-test-results.md`).
 - [ ] 6. CNN: run the search, then the seed reruns of the top 3.
 - [ ] 7. Chronos-2: run the fine-tuning search at a 1-week context and at a 1-day context (about 2 hours each), and keep the better on validation.

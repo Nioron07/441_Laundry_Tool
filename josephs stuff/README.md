@@ -2,7 +2,7 @@
 
 This folder compares four forecasting models against Matt's tree models on washer and dryer availability in the residence halls. The full plan, with Matt's setup and all reference numbers, is in [forecasting-comparison-plan.md](forecasting-comparison-plan.md).
 
-**Status (Dec 10, 2026):** the environment is installed, the shared loader and scoring reproduce Matt's baselines exactly, and the timing checks are done; see [setup-test-results.md](setup-test-results.md). No model has been trained for real or scored on test days yet. The descriptions below are what each model will be, and the evidence is what has been established so far.
+**Status (Dec 10, 2026):** the environment is installed, the shared loader and scoring reproduce Matt's baselines exactly, and the timing checks are done; see [setup-test-results.md](setup-test-results.md). Chronos-2 zero-shot has been run on validation days and its history length chosen; see [step4-zero-shot-results.md](step4-zero-shot-results.md). No model has been trained for real or scored on test days yet. The descriptions below are what each model will be, and the evidence is what has been established so far.
 
 ## What "model" means here
 
@@ -24,7 +24,7 @@ Each entry in the comparison is a full recipe: the model, the shape of the data 
 | **Halls covered** | Bousfield only | All 17 | All 17 | All 17 |
 | **Models fitted** | Two: washers, dryers | One, for all halls and both machine types | None | One, for all halls and both machine types |
 | **Data format** | One series: one hall, one machine type, on a 10-minute grid | A fixed window per origin: 9 washer values, 9 dryer values, calendar fields, hall | One item per hall: washers and dryers as joint targets, calendar fields as known-future inputs, on a 10-minute grid | Same as zero-shot |
-| **History seen at a forecast** | Long: days of that series | 80 minutes (9 values), as Matt's trees | Long: 1 day, 1 week, 4 weeks or the model's maximum (about 57 days), chosen on validation | Long: 1 day or 1 week, chosen on validation for this model |
+| **History seen at a forecast** | Long: days of that series | 80 minutes (9 values), as Matt's trees | Long: the model's maximum, 8,192 steps (about 57 days), chosen on validation from 1 day, 1 week, 4 weeks and the maximum | Long: 1 day or 1 week, chosen on validation for this model |
 | **Told which hall** | Not applicable (one hall) | Yes, as a learned hall embedding | No | No |
 | **Other inputs** | None | The other machine type's past, calendar | The other machine type, calendar | Same as zero-shot |
 | **Target** | Fraction of machines free | Fraction of machines free | Fraction of machines free; the model rescales it itself | Same as zero-shot |
@@ -69,11 +69,13 @@ Each point gives the choice, the reason, and the evidence. "Forced" means the mo
 - **No hall input (forced).** Chronos-2 cannot use a hall code.
   - *Evidence:* the model rescales every input series by its own average and spread. A hall code is the same at every step, so it becomes all zeros. This was run with the installed package: hall codes 1, 5, 11 and 17 all come out as zeros. The package has no separate input for fixed attributes of a series.
   - Each hall is still passed as its own series and each forecast keeps its hall label. The model is simply not told which hall it is looking at; it has to work that out from the history.
-- **At least a week of history is likely (evidence-led, still to be chosen on validation).** The same rescaling removes any calendar input that does not change within the history shown. Weekday is constant within one day, so a 1-day history loses it.
+- **The maximum history, about 57 days (chosen on validation).** It has the lowest validation error of the four lengths tried.
+  - *Evidence:* validation error (washers / dryers) is 2.701 / 2.908 at 1 day, 1.889 / 1.874 at 1 week, 1.874 / 1.849 at 4 weeks and 1.872 / 1.845 at the maximum. The three long lengths are nearly tied.
+  - *Evidence:* one day is far worse. The model's rescaling removes any calendar input that does not change within the history shown, and weekday is constant within one day, so a 1-day history loses it.
 - **No chaining of forecasts (forced, in our favour).** One pass covers the whole horizon.
   - *Evidence:* the published model config allows up to 8,192 steps of history and 1,024 steps of forecast. Our longest forecast is 143 steps.
 - **Median as the forecast (chosen).** The model returns 21 quantiles per step. The median is the natural single number for an absolute-error score.
-- **Not yet tested:** the model itself has not been run. The points above come from reading the package source and config and from running its rescaling step alone.
+- **Tested so far:** run on every validation origin at four history lengths (plan step 4). It beats both baselines on validation days (hold last value 3.183 / 3.460, typical day 2.984 / 3.240). It has not been scored on test days.
 
 ### Chronos-2, fine-tuned
 
@@ -102,7 +104,7 @@ We are proceeding as originally planned given the time constraints: Bousfield st
 
 - **Only the CNN matches Matt's 80 minutes.** SARIMA and both Chronos-2 models see far more history. If Chronos-2 beats the trees, part of that may come from the longer history and not from the model.
 - **Fine-tuning is limited to a history of one week or less** by the 12 GB GPU, while zero-shot can use up to about 57 days. The two Chronos-2 models may therefore be compared at different history lengths.
-- **A 1-day history loses the weekday.** It is still one of the lengths tried on validation, but one week or more is the likelier choice.
+- **A 1-day history loses the weekday.** Zero-shot Chronos-2 is about 0.9 machines worse with it than with a week. It is still one of the two lengths the fine-tuned model tries.
 - **SARIMA covers one hall.** Its score is comparable only in the Bousfield table, where every other model is also reported on Bousfield alone.
 
 ## Setup
