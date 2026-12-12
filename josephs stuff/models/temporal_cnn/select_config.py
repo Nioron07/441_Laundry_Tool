@@ -143,6 +143,8 @@ sizes, kernels = sorted(T["channels"].unique()), sorted(T["kernel_size"].unique(
 for i, ch in enumerate(sizes):
     for j, k in enumerate(kernels):
         x = T[(T["channels"] == ch) & (T["kernel_size"] == k)]
+        if x.empty:
+            continue
         ax.scatter(x["learning_rate"], x["mean"], s=70, color=SERIES[i % 3][0], marker=SERIES[j % 3][2], edgecolor=R.SURFACE, linewidth=1.5,
                    label="%d channels, kernel %d" % (ch, k), zorder=3)
 for name in T.index[:3]:
