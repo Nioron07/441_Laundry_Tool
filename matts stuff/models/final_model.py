@@ -29,9 +29,10 @@ Tests (protocol of josephs stuff/src/josephs_stuff/protocol.py):
             the training rows (fit rows during selection), falling back to the hall median
 
 Outputs: final_model output/  (training.log, training_*.csv, validation_*.csv, test_*.csv,
-bousfield_table.csv, by_kind_hall_horizon.csv, final_metrics.md, charts, models/, day_split.csv,
+by_kind_hall_horizon.csv, final_metrics.md, charts, models/, day_split.csv,
 forecasts_{validation,test}.npz in the array layout of Joseph's runs/ files)
-Groups of halls are Joseph's and overlap: "3 long-history halls" includes Bousfield.
+Groups of halls are Joseph's: the 3 long-history halls (Bousfield, FAR, Orchard Downs), the 14 short-history halls,
+all halls.
 joseph_protocol_check.py rescores the saved forecasts with Joseph's own loader and scoring code.
 Usage:  python final_model.py              train + validate + refit + test  (~30 min on the GPU)
         python final_model.py --eval-only  test the saved final models again (report goes to
@@ -274,10 +275,9 @@ def spot_eval(models, metas, idx, typical, median_typ, label):
 
 
 def group_masks(hall):
-    """Joseph's groups (protocol.Score.by_group). They overlap: Bousfield is one of the 3 long-history halls."""
+    """Joseph's groups of halls (protocol.Score.by_group, without its Bousfield row)."""
     long = np.isin(hall, LONG_CODES)
-    return {"Bousfield": hall == BOUSFIELD, "3 long-history halls": long, "14 short-history halls": ~long,
-            "All halls": np.ones(len(hall), dtype=bool)}
+    return {"3 long-history halls": long, "14 short-history halls": ~long, "All halls": np.ones(len(hall), dtype=bool)}
 
 
 def by_group(P, split):
@@ -310,16 +310,14 @@ def metric_rows(P, S, split):
     """Long metrics table: split, test, method, kind, scope, horizon, n, mae, rmse, bias, exact, within1."""
     rows = []
     for (meth, k), g in P.groupby(["method", "kind"], sort=False):
-        for scope, gg in (("All halls", g), ("Bousfield", g[g["hall"] == BOUSFIELD])):
-            rows.append({"split": split, "test": "forecast", "method": meth, "kind": k, "scope": scope,
-                         "horizon": "all", **summary(gg["err"])})
-            for h in REPORT_H:
-                rows.append({"split": split, "test": "forecast", "method": meth, "kind": k, "scope": scope,
-                             "horizon": h, **summary(gg.loc[gg["horizon"] == h, "err"])})
+        rows.append({"split": split, "test": "forecast", "method": meth, "kind": k, "scope": "All halls",
+                     "horizon": "all", **summary(g["err"])})
+        for h in REPORT_H:
+            rows.append({"split": split, "test": "forecast", "method": meth, "kind": k, "scope": "All halls",
+                         "horizon": h, **summary(g.loc[g["horizon"] == h, "err"])})
     for (meth, k), g in S.groupby(["method", "kind"], sort=False):
-        for scope, gg in (("All halls", g), ("Bousfield", g[g["hall"] == BOUSFIELD])):
-            rows.append({"split": split, "test": "spot", "method": meth, "kind": k, "scope": scope,
-                         "horizon": 10, **summary(gg["err"])})
+        rows.append({"split": split, "test": "spot", "method": meth, "kind": k, "scope": "All halls",
+                     "horizon": 10, **summary(g["err"])})
     return pd.DataFrame(rows)
 
 
@@ -566,14 +564,7 @@ if not EVAL_ONLY:
 hhh.insert(4, "name", hhh["hall"].map(HALL_NAME))
 hhh.to_csv(os.path.join(OUT_DIR, "by_kind_hall_horizon.csv"), index=False)
 
-# Bousfield table (both splits when available)
 allm = test_metrics if EVAL_ONLY else pd.concat([val_metrics, test_metrics], ignore_index=True)
-bf = allm[(allm["scope"] == "Bousfield") & (allm["test"] == "forecast")]
-btab = bf.pivot_table(index=["split", "method", "kind"], columns="horizon", values="mae", sort=False)
-btab = btab[["all"] + list(REPORT_H)]
-btab.columns = ["MAE all"] + ["%d min" % h for h in REPORT_H]
-btab.insert(0, "points", bf[bf["horizon"] == "all"].set_index(["split", "method", "kind"])["n"].astype(int))
-btab.to_csv(os.path.join(OUT_DIR, "bousfield_table.csv"))
 
 
 # ---- checks against Joseph's reproduced numbers ------------------------------------------------
@@ -593,14 +584,10 @@ def check(name, got, want, tol):
 
 if not SMOKE:
     check("test origins", tinfo["origins"], 9997, 0)
-    for k, hl, td, bh, sp in (("washers", 3.048, 2.952, 2.36, 0.767), ("dryers", 3.332, 3.234, 2.28, 0.694)):
+    for k, hl, td, sp in (("washers", 3.048, 2.952, 0.767), ("dryers", 3.332, 3.234, 0.694)):
         check("test scored points, %s" % k, val_of(test_metrics, "test", "forecast", METHODS[0], k, col="n"), 769319, 0)
-        check("test Bousfield points, %s" % k,
-              val_of(test_metrics, "test", "forecast", METHODS[0], k, "Bousfield", col="n"), 160506, 0)
         check("test hold last value, %s" % k, val_of(test_metrics, "test", "forecast", "Hold last value", k), hl, 0.0005)
         check("test typical day, %s" % k, val_of(test_metrics, "test", "forecast", "Typical day", k), td, 0.0005)
-        check("test Bousfield hold last value, %s" % k,
-              val_of(test_metrics, "test", "forecast", "Hold last value", k, "Bousfield"), bh, 0.005)
         check("test spot 10 minutes ago, %s" % k,
               val_of(test_metrics, "test", "spot", "10 minutes ago", k, horizon=10), sp, 0.0005)
     # Joseph's groups (test-results.md): hold last value and point counts per group
@@ -666,9 +653,7 @@ g = grp.pivot_table(index=["group"], columns=["method", "kind"], values="mae", s
 gt = pd.DataFrame({"Group": g.index, **{m: ["%.3f / %.3f" % (g.loc[i, (m, "washers")], g.loc[i, (m, "dryers")])
                                              for i in g.index] for m in METHODS},
                    "Points": [int(grp[(grp["group"] == i) & (grp["method"] == METHODS[0]) & (grp["kind"] == "washers")]["n"].iloc[0]) for i in g.index]})
-md += [md_table(gt), "", "Groups as in Joseph's tables; they overlap (Bousfield is one of the 3 long-history halls).", ""]
-for sp in splits:
-    md += ["## Bousfield (SARIMA comparison), %s days" % sp, "", md_table(main_table(allm, sp, "Bousfield")), ""]
+md += [md_table(gt), "", "Groups as in Joseph's tables. The 3 long-history halls are Bousfield, FAR and Orchard Downs.", ""]
 for sp in splits:
     md += ["## Spot prediction (one step, 10 minutes ahead of real history), %s days" % sp, "",
            md_table(spot_table(allm, sp)), ""]
@@ -681,7 +666,8 @@ if checks:
 md += ["## Caveats", "",
        "- Random days, not a forecast of the future: models train on days after some test days.",
        "- Bousfield's washer data has a five-week gap (about Aug 24 - Sep 27, 2026; every washer shows as free). "
-       "It covers 24 fit, 4 validation and 7 test days and affects every model's Bousfield washer results.",
+       "It covers 24 fit, 4 validation and 7 test days and affects every model's washer results for Bousfield, "
+       "and through it the pooled washer results.",
        "- The stacked model sees 80 minutes of history plus a typical-day profile built from training days.", ""]
 with open(os.path.join(OUT_DIR, "final_metrics.md"), "w", encoding="utf-8") as f:
     f.write("\n".join(md))
@@ -740,8 +726,6 @@ def horizon_chart(P, name, title):
 
 log("")
 horizon_chart(TP, "test_by_horizon.png", "Rest-of-day forecasts on the held-out test days, all halls")
-horizon_chart(TP[TP["hall"] == BOUSFIELD], "bousfield_by_horizon.png",
-              "Rest-of-day forecasts on the held-out test days, Bousfield (SARIMA comparison hall)")
 
 if not EVAL_ONLY:
     # training curves of the base models (per-round MAE on fit vs validation days)

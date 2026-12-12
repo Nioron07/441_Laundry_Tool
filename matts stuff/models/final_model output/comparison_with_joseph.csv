@@ -1,5 +1,4 @@
 split,model,scope,horizon,kind,mae,points,source
-validation,"Stacked trees, final (final_model.py)",Bousfield,all,washers,1.7601252502438274,97405.0,rescored here with josephs_stuff.protocol.score
 validation,"Stacked trees, final (final_model.py)",3 long-history halls,all,washers,2.3799148889286745,290444.0,rescored here with josephs_stuff.protocol.score
 validation,"Stacked trees, final (final_model.py)",14 short-history halls,all,washers,1.6184196238544064,184184.0,rescored here with josephs_stuff.protocol.score
 validation,"Stacked trees, final (final_model.py)",All halls,all,washers,2.0844092636759735,474628.0,rescored here with josephs_stuff.protocol.score
@@ -10,13 +9,6 @@ validation,"Stacked trees, final (final_model.py)",All halls,120,washers,1.72676
 validation,"Stacked trees, final (final_model.py)",All halls,180,washers,1.7407604832977968,5628.0,rescored here with josephs_stuff.protocol.score
 validation,"Stacked trees, final (final_model.py)",All halls,360,washers,1.8329187396351576,4824.0,rescored here with josephs_stuff.protocol.score
 validation,"Stacked trees, final (final_model.py)",All halls,720,washers,2.512437810945274,3216.0,rescored here with josephs_stuff.protocol.score
-validation,"Stacked trees, final (final_model.py)",Bousfield,10,washers,0.6553359683794466,1265.0,rescored here with josephs_stuff.protocol.score
-validation,"Stacked trees, final (final_model.py)",Bousfield,30,washers,1.224505928853755,1265.0,rescored here with josephs_stuff.protocol.score
-validation,"Stacked trees, final (final_model.py)",Bousfield,60,washers,1.5288537549407115,1265.0,rescored here with josephs_stuff.protocol.score
-validation,"Stacked trees, final (final_model.py)",Bousfield,120,washers,1.4735537190082644,1210.0,rescored here with josephs_stuff.protocol.score
-validation,"Stacked trees, final (final_model.py)",Bousfield,180,washers,1.4536796536796537,1155.0,rescored here with josephs_stuff.protocol.score
-validation,"Stacked trees, final (final_model.py)",Bousfield,360,washers,1.506060606060606,990.0,rescored here with josephs_stuff.protocol.score
-validation,"Stacked trees, final (final_model.py)",Bousfield,720,washers,2.221212121212121,660.0,rescored here with josephs_stuff.protocol.score
 validation,"Stacked trees, final (final_model.py)",hall 0 Allen,all,washers,2.0738753999623567,10626.0,rescored here with josephs_stuff.protocol.score
 validation,"Stacked trees, final (final_model.py)",hall 1 Bousfield,all,washers,1.7601252502438274,97405.0,rescored here with josephs_stuff.protocol.score
 validation,"Stacked trees, final (final_model.py)",hall 3 Clark Hall,all,washers,1.2101919819311124,14168.0,rescored here with josephs_stuff.protocol.score
@@ -34,7 +26,6 @@ validation,"Stacked trees, final (final_model.py)",hall 15 Snyder,all,washers,1.
 validation,"Stacked trees, final (final_model.py)",hall 16 TVD,all,washers,1.3530961791831357,10626.0,rescored here with josephs_stuff.protocol.score
 validation,"Stacked trees, final (final_model.py)",hall 17 Wassaja,all,washers,1.8514963297571994,15939.0,rescored here with josephs_stuff.protocol.score
 validation,"Stacked trees, final (final_model.py)",hall 18 Weston,all,washers,1.6077545642763034,10626.0,rescored here with josephs_stuff.protocol.score
-validation,"Stacked trees, final (final_model.py)",Bousfield,all,dryers,1.451137005287203,97405.0,rescored here with josephs_stuff.protocol.score
 validation,"Stacked trees, final (final_model.py)",3 long-history halls,all,dryers,2.269704314773244,290444.0,rescored here with josephs_stuff.protocol.score
 validation,"Stacked trees, final (final_model.py)",14 short-history halls,all,dryers,1.5830962515745124,184184.0,rescored here with josephs_stuff.protocol.score
 validation,"Stacked trees, final (final_model.py)",All halls,all,dryers,2.003259394725975,474628.0,rescored here with josephs_stuff.protocol.score
@@ -45,13 +36,6 @@ validation,"Stacked trees, final (final_model.py)",All halls,120,dryers,1.735413
 validation,"Stacked trees, final (final_model.py)",All halls,180,dryers,1.7638592750533049,5628.0,rescored here with josephs_stuff.protocol.score
 validation,"Stacked trees, final (final_model.py)",All halls,360,dryers,1.8532338308457712,4824.0,rescored here with josephs_stuff.protocol.score
 validation,"Stacked trees, final (final_model.py)",All halls,720,dryers,2.369713930348259,3216.0,rescored here with josephs_stuff.protocol.score
-validation,"Stacked trees, final (final_model.py)",Bousfield,10,dryers,0.45217391304347826,1265.0,rescored here with josephs_stuff.protocol.score
-validation,"Stacked trees, final (final_model.py)",Bousfield,30,dryers,0.7209486166007905,1265.0,rescored here with josephs_stuff.protocol.score
-validation,"Stacked trees, final (final_model.py)",Bousfield,60,dryers,1.093280632411067,1265.0,rescored here with josephs_stuff.protocol.score
-validation,"Stacked trees, final (final_model.py)",Bousfield,120,dryers,1.28099173553719,1210.0,rescored here with josephs_stuff.protocol.score
-validation,"Stacked trees, final (final_model.py)",Bousfield,180,dryers,1.2822510822510822,1155.0,rescored here with josephs_stuff.protocol.score
-validation,"Stacked trees, final (final_model.py)",Bousfield,360,dryers,1.284848484848485,990.0,rescored here with josephs_stuff.protocol.score
-validation,"Stacked trees, final (final_model.py)",Bousfield,720,dryers,1.687878787878788,660.0,rescored here with josephs_stuff.protocol.score
 validation,"Stacked trees, final (final_model.py)",hall 0 Allen,all,dryers,1.7807265198569546,10626.0,rescored here with josephs_stuff.protocol.score
 validation,"Stacked trees, final (final_model.py)",hall 1 Bousfield,all,dryers,1.451137005287203,97405.0,rescored here with josephs_stuff.protocol.score
 validation,"Stacked trees, final (final_model.py)",hall 3 Clark Hall,all,dryers,0.6449040090344438,14168.0,rescored here with josephs_stuff.protocol.score
@@ -69,7 +53,6 @@ validation,"Stacked trees, final (final_model.py)",hall 15 Snyder,all,dryers,1.5
 validation,"Stacked trees, final (final_model.py)",hall 16 TVD,all,dryers,1.3975155279503106,10626.0,rescored here with josephs_stuff.protocol.score
 validation,"Stacked trees, final (final_model.py)",hall 17 Wassaja,all,dryers,2.2321977539368842,15939.0,rescored here with josephs_stuff.protocol.score
 validation,"Stacked trees, final (final_model.py)",hall 18 Weston,all,dryers,1.7594579333709768,10626.0,rescored here with josephs_stuff.protocol.score
-validation,Hold last value,Bousfield,all,washers,2.420656023818079,97405.0,rescored here with josephs_stuff.protocol.score
 validation,Hold last value,3 long-history halls,all,washers,3.639162799024941,290444.0,rescored here with josephs_stuff.protocol.score
 validation,Hold last value,14 short-history halls,all,washers,2.4628903704990663,184184.0,rescored here with josephs_stuff.protocol.score
 validation,Hold last value,All halls,all,washers,3.1826988715372884,474628.0,rescored here with josephs_stuff.protocol.score
@@ -80,13 +63,6 @@ validation,Hold last value,All halls,120,washers,2.335481682496608,5896.0,rescor
 validation,Hold last value,All halls,180,washers,2.5833333333333335,5628.0,rescored here with josephs_stuff.protocol.score
 validation,Hold last value,All halls,360,washers,3.383084577114428,4824.0,rescored here with josephs_stuff.protocol.score
 validation,Hold last value,All halls,720,washers,3.9741915422885574,3216.0,rescored here with josephs_stuff.protocol.score
-validation,Hold last value,Bousfield,10,washers,0.6513833992094862,1265.0,rescored here with josephs_stuff.protocol.score
-validation,Hold last value,Bousfield,30,washers,1.416600790513834,1265.0,rescored here with josephs_stuff.protocol.score
-validation,Hold last value,Bousfield,60,washers,1.8901185770750988,1265.0,rescored here with josephs_stuff.protocol.score
-validation,Hold last value,Bousfield,120,washers,1.9239669421487604,1210.0,rescored here with josephs_stuff.protocol.score
-validation,Hold last value,Bousfield,180,washers,2.0242424242424244,1155.0,rescored here with josephs_stuff.protocol.score
-validation,Hold last value,Bousfield,360,washers,2.4676767676767675,990.0,rescored here with josephs_stuff.protocol.score
-validation,Hold last value,Bousfield,720,washers,3.0106060606060607,660.0,rescored here with josephs_stuff.protocol.score
 validation,Hold last value,hall 0 Allen,all,washers,3.6699604743083003,10626.0,rescored here with josephs_stuff.protocol.score
 validation,Hold last value,hall 1 Bousfield,all,washers,2.420656023818079,97405.0,rescored here with josephs_stuff.protocol.score
 validation,Hold last value,hall 3 Clark Hall,all,washers,1.602837380011293,14168.0,rescored here with josephs_stuff.protocol.score
@@ -104,7 +80,6 @@ validation,Hold last value,hall 15 Snyder,all,washers,2.6509504987765857,10626.0
 validation,Hold last value,hall 16 TVD,all,washers,2.4572746094485223,10626.0,rescored here with josephs_stuff.protocol.score
 validation,Hold last value,hall 17 Wassaja,all,washers,2.83367839889579,15939.0,rescored here with josephs_stuff.protocol.score
 validation,Hold last value,hall 18 Weston,all,washers,2.9613212874082437,10626.0,rescored here with josephs_stuff.protocol.score
-validation,Hold last value,Bousfield,all,dryers,2.0517632565063395,97405.0,rescored here with josephs_stuff.protocol.score
 validation,Hold last value,3 long-history halls,all,dryers,3.8760965969343486,290444.0,rescored here with josephs_stuff.protocol.score
 validation,Hold last value,14 short-history halls,all,dryers,2.8037451678756025,184184.0,rescored here with josephs_stuff.protocol.score
 validation,Hold last value,All halls,all,dryers,3.459960221478716,474628.0,rescored here with josephs_stuff.protocol.score
@@ -115,13 +90,6 @@ validation,Hold last value,All halls,120,dryers,2.4258819538670284,5896.0,rescor
 validation,Hold last value,All halls,180,dryers,2.728144989339019,5628.0,rescored here with josephs_stuff.protocol.score
 validation,Hold last value,All halls,360,dryers,3.842247097844113,4824.0,rescored here with josephs_stuff.protocol.score
 validation,Hold last value,All halls,720,dryers,4.388370646766169,3216.0,rescored here with josephs_stuff.protocol.score
-validation,Hold last value,Bousfield,10,dryers,0.4782608695652174,1265.0,rescored here with josephs_stuff.protocol.score
-validation,Hold last value,Bousfield,30,dryers,0.9525691699604744,1265.0,rescored here with josephs_stuff.protocol.score
-validation,Hold last value,Bousfield,60,dryers,1.5027667984189723,1265.0,rescored here with josephs_stuff.protocol.score
-validation,Hold last value,Bousfield,120,dryers,1.6694214876033058,1210.0,rescored here with josephs_stuff.protocol.score
-validation,Hold last value,Bousfield,180,dryers,1.689177489177489,1155.0,rescored here with josephs_stuff.protocol.score
-validation,Hold last value,Bousfield,360,dryers,2.0828282828282827,990.0,rescored here with josephs_stuff.protocol.score
-validation,Hold last value,Bousfield,720,dryers,2.4393939393939394,660.0,rescored here with josephs_stuff.protocol.score
 validation,Hold last value,hall 0 Allen,all,dryers,3.707698099002447,10626.0,rescored here with josephs_stuff.protocol.score
 validation,Hold last value,hall 1 Bousfield,all,dryers,2.0517632565063395,97405.0,rescored here with josephs_stuff.protocol.score
 validation,Hold last value,hall 3 Clark Hall,all,dryers,0.8662478825522304,14168.0,rescored here with josephs_stuff.protocol.score
@@ -139,7 +107,6 @@ validation,Hold last value,hall 15 Snyder,all,dryers,3.57716920760399,10626.0,re
 validation,Hold last value,hall 16 TVD,all,dryers,3.0636175418784113,10626.0,rescored here with josephs_stuff.protocol.score
 validation,Hold last value,hall 17 Wassaja,all,dryers,3.6208670556496645,15939.0,rescored here with josephs_stuff.protocol.score
 validation,Hold last value,hall 18 Weston,all,dryers,3.712497647280256,10626.0,rescored here with josephs_stuff.protocol.score
-validation,Typical day,Bousfield,all,washers,2.215327755248704,97405.0,rescored here with josephs_stuff.protocol.score
 validation,Typical day,3 long-history halls,all,washers,3.4015025271653054,290444.0,rescored here with josephs_stuff.protocol.score
 validation,Typical day,14 short-history halls,all,washers,2.32683620727099,184184.0,rescored here with josephs_stuff.protocol.score
 validation,Typical day,All halls,all,washers,2.984467835863034,474628.0,rescored here with josephs_stuff.protocol.score
@@ -150,13 +117,6 @@ validation,Typical day,All halls,120,washers,2.577001356852103,5896.0,rescored h
 validation,Typical day,All halls,180,washers,2.5152807391613363,5628.0,rescored here with josephs_stuff.protocol.score
 validation,Typical day,All halls,360,washers,2.449004975124378,4824.0,rescored here with josephs_stuff.protocol.score
 validation,Typical day,All halls,720,washers,3.3448383084577116,3216.0,rescored here with josephs_stuff.protocol.score
-validation,Typical day,Bousfield,10,washers,1.9225296442687747,1265.0,rescored here with josephs_stuff.protocol.score
-validation,Typical day,Bousfield,30,washers,1.8972332015810276,1265.0,rescored here with josephs_stuff.protocol.score
-validation,Typical day,Bousfield,60,washers,2.025296442687747,1265.0,rescored here with josephs_stuff.protocol.score
-validation,Typical day,Bousfield,120,washers,1.9578512396694214,1210.0,rescored here with josephs_stuff.protocol.score
-validation,Typical day,Bousfield,180,washers,1.8935064935064936,1155.0,rescored here with josephs_stuff.protocol.score
-validation,Typical day,Bousfield,360,washers,1.8181818181818181,990.0,rescored here with josephs_stuff.protocol.score
-validation,Typical day,Bousfield,720,washers,2.566666666666667,660.0,rescored here with josephs_stuff.protocol.score
 validation,Typical day,hall 0 Allen,all,washers,2.3792584227366835,10626.0,rescored here with josephs_stuff.protocol.score
 validation,Typical day,hall 1 Bousfield,all,washers,2.215327755248704,97405.0,rescored here with josephs_stuff.protocol.score
 validation,Typical day,hall 3 Clark Hall,all,washers,1.3640598531902879,14168.0,rescored here with josephs_stuff.protocol.score
@@ -174,7 +134,6 @@ validation,Typical day,hall 15 Snyder,all,washers,1.6301524562394127,10626.0,res
 validation,Typical day,hall 16 TVD,all,washers,1.4617918313570488,10626.0,rescored here with josephs_stuff.protocol.score
 validation,Typical day,hall 17 Wassaja,all,washers,3.228747098312316,15939.0,rescored here with josephs_stuff.protocol.score
 validation,Typical day,hall 18 Weston,all,washers,1.7936194240542067,10626.0,rescored here with josephs_stuff.protocol.score
-validation,Typical day,Bousfield,all,dryers,1.9555361634413018,97405.0,rescored here with josephs_stuff.protocol.score
 validation,Typical day,3 long-history halls,all,dryers,3.616507829392241,290444.0,rescored here with josephs_stuff.protocol.score
 validation,Typical day,14 short-history halls,all,dryers,2.6467228423750164,184184.0,rescored here with josephs_stuff.protocol.score
 validation,Typical day,All halls,all,dryers,3.2401733568183926,474628.0,rescored here with josephs_stuff.protocol.score
@@ -185,13 +144,6 @@ validation,Typical day,All halls,120,dryers,2.9586160108548167,5896.0,rescored h
 validation,Typical day,All halls,180,dryers,2.884150675195451,5628.0,rescored here with josephs_stuff.protocol.score
 validation,Typical day,All halls,360,dryers,2.6948590381426203,4824.0,rescored here with josephs_stuff.protocol.score
 validation,Typical day,All halls,720,dryers,3.4661069651741294,3216.0,rescored here with josephs_stuff.protocol.score
-validation,Typical day,Bousfield,10,dryers,1.7691699604743083,1265.0,rescored here with josephs_stuff.protocol.score
-validation,Typical day,Bousfield,30,dryers,1.7818181818181817,1265.0,rescored here with josephs_stuff.protocol.score
-validation,Typical day,Bousfield,60,dryers,1.8055335968379447,1265.0,rescored here with josephs_stuff.protocol.score
-validation,Typical day,Bousfield,120,dryers,1.7776859504132232,1210.0,rescored here with josephs_stuff.protocol.score
-validation,Typical day,Bousfield,180,dryers,1.7116883116883117,1155.0,rescored here with josephs_stuff.protocol.score
-validation,Typical day,Bousfield,360,dryers,1.5262626262626262,990.0,rescored here with josephs_stuff.protocol.score
-validation,Typical day,Bousfield,720,dryers,2.036363636363636,660.0,rescored here with josephs_stuff.protocol.score
 validation,Typical day,hall 0 Allen,all,dryers,2.103990212685865,10626.0,rescored here with josephs_stuff.protocol.score
 validation,Typical day,hall 1 Bousfield,all,dryers,1.9555361634413018,97405.0,rescored here with josephs_stuff.protocol.score
 validation,Typical day,hall 3 Clark Hall,all,dryers,0.7239553924336533,14168.0,rescored here with josephs_stuff.protocol.score
@@ -209,7 +161,6 @@ validation,Typical day,hall 15 Snyder,all,dryers,1.7933370976849237,10626.0,resc
 validation,Typical day,hall 16 TVD,all,dryers,1.7287784679089027,10626.0,rescored here with josephs_stuff.protocol.score
 validation,Typical day,hall 17 Wassaja,all,dryers,4.378944726770814,15939.0,rescored here with josephs_stuff.protocol.score
 validation,Typical day,hall 18 Weston,all,dryers,1.815734989648033,10626.0,rescored here with josephs_stuff.protocol.score
-test,"Stacked trees, final (final_model.py)",Bousfield,all,washers,1.7375051399947665,160506.0,rescored here with josephs_stuff.protocol.score
 test,"Stacked trees, final (final_model.py)",3 long-history halls,all,washers,2.3183944108553907,480646.0,rescored here with josephs_stuff.protocol.score
 test,"Stacked trees, final (final_model.py)",14 short-history halls,all,washers,1.445750035507304,288673.0,rescored here with josephs_stuff.protocol.score
 test,"Stacked trees, final (final_model.py)",All halls,all,washers,1.9909504379847631,769319.0,rescored here with josephs_stuff.protocol.score
@@ -220,13 +171,6 @@ test,"Stacked trees, final (final_model.py)",All halls,120,washers,1.60855469567
 test,"Stacked trees, final (final_model.py)",All halls,180,washers,1.622767612578065,9127.0,rescored here with josephs_stuff.protocol.score
 test,"Stacked trees, final (final_model.py)",All halls,360,washers,1.7774226540526719,7822.0,rescored here with josephs_stuff.protocol.score
 test,"Stacked trees, final (final_model.py)",All halls,720,washers,2.4387950882578666,5212.0,rescored here with josephs_stuff.protocol.score
-test,"Stacked trees, final (final_model.py)",Bousfield,10,washers,0.6398467432950191,2088.0,rescored here with josephs_stuff.protocol.score
-test,"Stacked trees, final (final_model.py)",Bousfield,30,washers,1.1628352490421456,2088.0,rescored here with josephs_stuff.protocol.score
-test,"Stacked trees, final (final_model.py)",Bousfield,60,washers,1.4190613026819923,2088.0,rescored here with josephs_stuff.protocol.score
-test,"Stacked trees, final (final_model.py)",Bousfield,120,washers,1.4341512268402603,1997.0,rescored here with josephs_stuff.protocol.score
-test,"Stacked trees, final (final_model.py)",Bousfield,180,washers,1.4422875131164743,1906.0,rescored here with josephs_stuff.protocol.score
-test,"Stacked trees, final (final_model.py)",Bousfield,360,washers,1.5492957746478873,1633.0,rescored here with josephs_stuff.protocol.score
-test,"Stacked trees, final (final_model.py)",Bousfield,720,washers,2.2097516099356027,1087.0,rescored here with josephs_stuff.protocol.score
 test,"Stacked trees, final (final_model.py)",hall 0 Allen,all,washers,1.9710615471485036,14168.0,rescored here with josephs_stuff.protocol.score
 test,"Stacked trees, final (final_model.py)",hall 1 Bousfield,all,washers,1.7375051399947665,160506.0,rescored here with josephs_stuff.protocol.score
 test,"Stacked trees, final (final_model.py)",hall 3 Clark Hall,all,washers,1.167919037484255,23023.0,rescored here with josephs_stuff.protocol.score
@@ -244,7 +188,6 @@ test,"Stacked trees, final (final_model.py)",hall 15 Snyder,all,washers,1.597049
 test,"Stacked trees, final (final_model.py)",hall 16 TVD,all,washers,1.2707509881422925,14168.0,rescored here with josephs_stuff.protocol.score
 test,"Stacked trees, final (final_model.py)",hall 17 Wassaja,all,washers,1.3432382834556749,28336.0,rescored here with josephs_stuff.protocol.score
 test,"Stacked trees, final (final_model.py)",hall 18 Weston,all,washers,1.5925324675324675,14168.0,rescored here with josephs_stuff.protocol.score
-test,"Stacked trees, final (final_model.py)",Bousfield,all,dryers,1.6038092033942657,160506.0,rescored here with josephs_stuff.protocol.score
 test,"Stacked trees, final (final_model.py)",3 long-history halls,all,dryers,2.2417954170012857,480646.0,rescored here with josephs_stuff.protocol.score
 test,"Stacked trees, final (final_model.py)",14 short-history halls,all,dryers,1.4153765679505876,288673.0,rescored here with josephs_stuff.protocol.score
 test,"Stacked trees, final (final_model.py)",All halls,all,dryers,1.9316967343845661,769319.0,rescored here with josephs_stuff.protocol.score
@@ -255,13 +198,6 @@ test,"Stacked trees, final (final_model.py)",All halls,120,dryers,1.621941016523
 test,"Stacked trees, final (final_model.py)",All halls,180,dryers,1.669990139147584,9127.0,rescored here with josephs_stuff.protocol.score
 test,"Stacked trees, final (final_model.py)",All halls,360,dryers,1.8137305037074918,7822.0,rescored here with josephs_stuff.protocol.score
 test,"Stacked trees, final (final_model.py)",All halls,720,dryers,2.31792018419033,5212.0,rescored here with josephs_stuff.protocol.score
-test,"Stacked trees, final (final_model.py)",Bousfield,10,dryers,0.4688697318007663,2088.0,rescored here with josephs_stuff.protocol.score
-test,"Stacked trees, final (final_model.py)",Bousfield,30,dryers,0.8295019157088123,2088.0,rescored here with josephs_stuff.protocol.score
-test,"Stacked trees, final (final_model.py)",Bousfield,60,dryers,1.1958812260536398,2088.0,rescored here with josephs_stuff.protocol.score
-test,"Stacked trees, final (final_model.py)",Bousfield,120,dryers,1.326489734601903,1997.0,rescored here with josephs_stuff.protocol.score
-test,"Stacked trees, final (final_model.py)",Bousfield,180,dryers,1.3772298006295907,1906.0,rescored here with josephs_stuff.protocol.score
-test,"Stacked trees, final (final_model.py)",Bousfield,360,dryers,1.4317207593386405,1633.0,rescored here with josephs_stuff.protocol.score
-test,"Stacked trees, final (final_model.py)",Bousfield,720,dryers,1.908003679852806,1087.0,rescored here with josephs_stuff.protocol.score
 test,"Stacked trees, final (final_model.py)",hall 0 Allen,all,dryers,1.7669395821569736,14168.0,rescored here with josephs_stuff.protocol.score
 test,"Stacked trees, final (final_model.py)",hall 1 Bousfield,all,dryers,1.6038092033942657,160506.0,rescored here with josephs_stuff.protocol.score
 test,"Stacked trees, final (final_model.py)",hall 3 Clark Hall,all,dryers,0.5890631108022413,23023.0,rescored here with josephs_stuff.protocol.score
@@ -279,7 +215,6 @@ test,"Stacked trees, final (final_model.py)",hall 15 Snyder,all,dryers,1.9007622
 test,"Stacked trees, final (final_model.py)",hall 16 TVD,all,dryers,1.426171654432524,14168.0,rescored here with josephs_stuff.protocol.score
 test,"Stacked trees, final (final_model.py)",hall 17 Wassaja,all,dryers,1.423524844720497,28336.0,rescored here with josephs_stuff.protocol.score
 test,"Stacked trees, final (final_model.py)",hall 18 Weston,all,dryers,1.655067758328628,14168.0,rescored here with josephs_stuff.protocol.score
-test,Hold last value,Bousfield,all,washers,2.3599678516690963,160506.0,rescored here with josephs_stuff.protocol.score
 test,Hold last value,3 long-history halls,all,washers,3.565667871988948,480646.0,rescored here with josephs_stuff.protocol.score
 test,Hold last value,14 short-history halls,all,washers,2.1857222532069156,288673.0,rescored here with josephs_stuff.protocol.score
 test,Hold last value,All halls,all,washers,3.0478683095048997,769319.0,rescored here with josephs_stuff.protocol.score
@@ -290,13 +225,6 @@ test,Hold last value,All halls,120,washers,2.192428362267308,9562.0,rescored her
 test,Hold last value,All halls,180,washers,2.4162375369781968,9127.0,rescored here with josephs_stuff.protocol.score
 test,Hold last value,All halls,360,washers,3.247379186908719,7822.0,rescored here with josephs_stuff.protocol.score
 test,Hold last value,All halls,720,washers,3.797582501918649,5212.0,rescored here with josephs_stuff.protocol.score
-test,Hold last value,Bousfield,10,washers,0.6005747126436781,2088.0,rescored here with josephs_stuff.protocol.score
-test,Hold last value,Bousfield,30,washers,1.3386015325670497,2088.0,rescored here with josephs_stuff.protocol.score
-test,Hold last value,Bousfield,60,washers,1.7495210727969348,2088.0,rescored here with josephs_stuff.protocol.score
-test,Hold last value,Bousfield,120,washers,1.843264897346019,1997.0,rescored here with josephs_stuff.protocol.score
-test,Hold last value,Bousfield,180,washers,1.9931794333683106,1906.0,rescored here with josephs_stuff.protocol.score
-test,Hold last value,Bousfield,360,washers,2.462339252908757,1633.0,rescored here with josephs_stuff.protocol.score
-test,Hold last value,Bousfield,720,washers,2.9236430542778287,1087.0,rescored here with josephs_stuff.protocol.score
 test,Hold last value,hall 0 Allen,all,washers,3.606154714850367,14168.0,rescored here with josephs_stuff.protocol.score
 test,Hold last value,hall 1 Bousfield,all,washers,2.3599678516690963,160506.0,rescored here with josephs_stuff.protocol.score
 test,Hold last value,hall 3 Clark Hall,all,washers,1.4627112018416366,23023.0,rescored here with josephs_stuff.protocol.score
@@ -314,7 +242,6 @@ test,Hold last value,hall 15 Snyder,all,washers,2.8669536984754376,14168.0,resco
 test,Hold last value,hall 16 TVD,all,washers,2.490330321852061,14168.0,rescored here with josephs_stuff.protocol.score
 test,Hold last value,hall 17 Wassaja,all,washers,1.9830251270468662,28336.0,rescored here with josephs_stuff.protocol.score
 test,Hold last value,hall 18 Weston,all,washers,3.06055900621118,14168.0,rescored here with josephs_stuff.protocol.score
-test,Hold last value,Bousfield,all,dryers,2.2800331451783733,160506.0,rescored here with josephs_stuff.protocol.score
 test,Hold last value,3 long-history halls,all,dryers,3.847126575483828,480646.0,rescored here with josephs_stuff.protocol.score
 test,Hold last value,14 short-history halls,all,dryers,2.474443401357245,288673.0,rescored here with josephs_stuff.protocol.score
 test,Hold last value,All halls,all,dryers,3.3320521136225674,769319.0,rescored here with josephs_stuff.protocol.score
@@ -325,13 +252,6 @@ test,Hold last value,All halls,120,dryers,2.278184480234261,9562.0,rescored here
 test,Hold last value,All halls,180,dryers,2.6117015448668783,9127.0,rescored here with josephs_stuff.protocol.score
 test,Hold last value,All halls,360,dryers,3.685758118128356,7822.0,rescored here with josephs_stuff.protocol.score
 test,Hold last value,All halls,720,dryers,4.205871066768995,5212.0,rescored here with josephs_stuff.protocol.score
-test,Hold last value,Bousfield,10,dryers,0.5110153256704981,2088.0,rescored here with josephs_stuff.protocol.score
-test,Hold last value,Bousfield,30,dryers,1.0871647509578544,2088.0,rescored here with josephs_stuff.protocol.score
-test,Hold last value,Bousfield,60,dryers,1.560823754789272,2088.0,rescored here with josephs_stuff.protocol.score
-test,Hold last value,Bousfield,120,dryers,1.6619929894842262,1997.0,rescored here with josephs_stuff.protocol.score
-test,Hold last value,Bousfield,180,dryers,1.8488982161594962,1906.0,rescored here with josephs_stuff.protocol.score
-test,Hold last value,Bousfield,360,dryers,2.3643600734843844,1633.0,rescored here with josephs_stuff.protocol.score
-test,Hold last value,Bousfield,720,dryers,2.8537258509659615,1087.0,rescored here with josephs_stuff.protocol.score
 test,Hold last value,hall 0 Allen,all,dryers,3.660643704121965,14168.0,rescored here with josephs_stuff.protocol.score
 test,Hold last value,hall 1 Bousfield,all,dryers,2.2800331451783733,160506.0,rescored here with josephs_stuff.protocol.score
 test,Hold last value,hall 3 Clark Hall,all,dryers,0.7904269643400078,23023.0,rescored here with josephs_stuff.protocol.score
@@ -349,7 +269,6 @@ test,Hold last value,hall 15 Snyder,all,dryers,3.6992518351214003,14168.0,rescor
 test,Hold last value,hall 16 TVD,all,dryers,3.2322134387351777,14168.0,rescored here with josephs_stuff.protocol.score
 test,Hold last value,hall 17 Wassaja,all,dryers,2.5352202145680405,28336.0,rescored here with josephs_stuff.protocol.score
 test,Hold last value,hall 18 Weston,all,dryers,3.8254517221908526,14168.0,rescored here with josephs_stuff.protocol.score
-test,Typical day,Bousfield,all,washers,2.1135720783023686,160506.0,rescored here with josephs_stuff.protocol.score
 test,Typical day,3 long-history halls,all,washers,3.285592723126792,480646.0,rescored here with josephs_stuff.protocol.score
 test,Typical day,14 short-history halls,all,washers,2.3964139354910228,288673.0,rescored here with josephs_stuff.protocol.score
 test,Typical day,All halls,all,washers,2.9519445119644776,769319.0,rescored here with josephs_stuff.protocol.score
@@ -360,13 +279,6 @@ test,Typical day,All halls,120,washers,2.5714285714285716,9562.0,rescored here w
 test,Typical day,All halls,180,washers,2.494028706037033,9127.0,rescored here with josephs_stuff.protocol.score
 test,Typical day,All halls,360,washers,2.4290462797238557,7822.0,rescored here with josephs_stuff.protocol.score
 test,Typical day,All halls,720,washers,3.3484267075978513,5212.0,rescored here with josephs_stuff.protocol.score
-test,Typical day,Bousfield,10,washers,1.8860153256704981,2088.0,rescored here with josephs_stuff.protocol.score
-test,Typical day,Bousfield,30,washers,1.846264367816092,2088.0,rescored here with josephs_stuff.protocol.score
-test,Typical day,Bousfield,60,washers,1.9372605363984674,2088.0,rescored here with josephs_stuff.protocol.score
-test,Typical day,Bousfield,120,washers,1.8898347521281922,1997.0,rescored here with josephs_stuff.protocol.score
-test,Typical day,Bousfield,180,washers,1.816894018887723,1906.0,rescored here with josephs_stuff.protocol.score
-test,Typical day,Bousfield,360,washers,1.7691365584813228,1633.0,rescored here with josephs_stuff.protocol.score
-test,Typical day,Bousfield,720,washers,2.4885004599816005,1087.0,rescored here with josephs_stuff.protocol.score
 test,Typical day,hall 0 Allen,all,washers,2.1363636363636362,14168.0,rescored here with josephs_stuff.protocol.score
 test,Typical day,hall 1 Bousfield,all,washers,2.1135720783023686,160506.0,rescored here with josephs_stuff.protocol.score
 test,Typical day,hall 3 Clark Hall,all,washers,1.581462016244625,23023.0,rescored here with josephs_stuff.protocol.score
@@ -384,7 +296,6 @@ test,Typical day,hall 15 Snyder,all,washers,1.6991812535290796,14168.0,rescored 
 test,Typical day,hall 16 TVD,all,washers,1.3288396386222474,14168.0,rescored here with josephs_stuff.protocol.score
 test,Typical day,hall 17 Wassaja,all,washers,2.7832439299830605,28336.0,rescored here with josephs_stuff.protocol.score
 test,Typical day,hall 18 Weston,all,washers,1.7083568605307735,14168.0,rescored here with josephs_stuff.protocol.score
-test,Typical day,Bousfield,all,dryers,2.0017320224789104,160506.0,rescored here with josephs_stuff.protocol.score
 test,Typical day,3 long-history halls,all,dryers,3.5274672003928047,480646.0,rescored here with josephs_stuff.protocol.score
 test,Typical day,14 short-history halls,all,dryers,2.7442573430836967,288673.0,rescored here with josephs_stuff.protocol.score
 test,Typical day,All halls,all,dryers,3.2335819081551347,769319.0,rescored here with josephs_stuff.protocol.score
@@ -395,13 +306,6 @@ test,Typical day,All halls,120,dryers,2.9486509098514957,9562.0,rescored here wi
 test,Typical day,All halls,180,dryers,2.879149775391695,9127.0,rescored here with josephs_stuff.protocol.score
 test,Typical day,All halls,360,dryers,2.684735361800051,7822.0,rescored here with josephs_stuff.protocol.score
 test,Typical day,All halls,720,dryers,3.4815809669992324,5212.0,rescored here with josephs_stuff.protocol.score
-test,Typical day,Bousfield,10,dryers,1.8840996168582376,2088.0,rescored here with josephs_stuff.protocol.score
-test,Typical day,Bousfield,30,dryers,1.860632183908046,2088.0,rescored here with josephs_stuff.protocol.score
-test,Typical day,Bousfield,60,dryers,1.8611111111111112,2088.0,rescored here with josephs_stuff.protocol.score
-test,Typical day,Bousfield,120,dryers,1.8167250876314471,1997.0,rescored here with josephs_stuff.protocol.score
-test,Typical day,Bousfield,180,dryers,1.762854144805876,1906.0,rescored here with josephs_stuff.protocol.score
-test,Typical day,Bousfield,360,dryers,1.6080832823025106,1633.0,rescored here with josephs_stuff.protocol.score
-test,Typical day,Bousfield,720,dryers,2.1471941122355105,1087.0,rescored here with josephs_stuff.protocol.score
 test,Typical day,hall 0 Allen,all,dryers,1.8006070016939582,14168.0,rescored here with josephs_stuff.protocol.score
 test,Typical day,hall 1 Bousfield,all,dryers,2.0017320224789104,160506.0,rescored here with josephs_stuff.protocol.score
 test,Typical day,hall 3 Clark Hall,all,dryers,0.7309212526603831,23023.0,rescored here with josephs_stuff.protocol.score
@@ -451,22 +355,16 @@ test,"Stacked trees, earlier (meta_eval.py)",All halls,360,washers,1.744,,report
 test,"Stacked trees, earlier (meta_eval.py)",All halls,360,dryers,1.791,,reported in josephs stuff/test-results.md
 test,"Stacked trees, earlier (meta_eval.py)",All halls,720,washers,2.406,,reported in josephs stuff/test-results.md
 test,"Stacked trees, earlier (meta_eval.py)",All halls,720,dryers,2.324,,reported in josephs stuff/test-results.md
-test,Chronos-2 zero-shot,Bousfield,all,washers,1.467,,reported in josephs stuff/test-results.md
-test,Chronos-2 zero-shot,Bousfield,all,dryers,1.329,,reported in josephs stuff/test-results.md
 test,Chronos-2 zero-shot,3 long-history halls,all,washers,2.015,,reported in josephs stuff/test-results.md
 test,Chronos-2 zero-shot,3 long-history halls,all,dryers,1.977,,reported in josephs stuff/test-results.md
 test,Chronos-2 zero-shot,14 short-history halls,all,washers,1.183,,reported in josephs stuff/test-results.md
 test,Chronos-2 zero-shot,14 short-history halls,all,dryers,1.226,,reported in josephs stuff/test-results.md
-test,"Stacked trees, earlier (meta_eval.py)",Bousfield,all,washers,1.747,,reported in josephs stuff/test-results.md
-test,"Stacked trees, earlier (meta_eval.py)",Bousfield,all,dryers,1.608,,reported in josephs stuff/test-results.md
 test,"Stacked trees, earlier (meta_eval.py)",3 long-history halls,all,washers,2.316,,reported in josephs stuff/test-results.md
 test,"Stacked trees, earlier (meta_eval.py)",3 long-history halls,all,dryers,2.251,,reported in josephs stuff/test-results.md
 test,"Stacked trees, earlier (meta_eval.py)",14 short-history halls,all,washers,1.348,,reported in josephs stuff/test-results.md
 test,"Stacked trees, earlier (meta_eval.py)",14 short-history halls,all,dryers,1.362,,reported in josephs stuff/test-results.md
 validation,Chronos-2 zero-shot,All halls,all,washers,1.872,,reported in josephs stuff/step4-zero-shot-results.md
 validation,Chronos-2 zero-shot,All halls,all,dryers,1.845,,reported in josephs stuff/step4-zero-shot-results.md
-validation,Chronos-2 zero-shot,Bousfield,all,washers,1.5,,reported in josephs stuff/step4-zero-shot-results.md
-validation,Chronos-2 zero-shot,Bousfield,all,dryers,1.177,,reported in josephs stuff/step4-zero-shot-results.md
 validation,Chronos-2 zero-shot,3 long-history halls,all,washers,2.076,,reported in josephs stuff/step4-zero-shot-results.md
 validation,Chronos-2 zero-shot,3 long-history halls,all,dryers,1.973,,reported in josephs stuff/step4-zero-shot-results.md
 validation,Chronos-2 zero-shot,14 short-history halls,all,washers,1.55,,reported in josephs stuff/step4-zero-shot-results.md

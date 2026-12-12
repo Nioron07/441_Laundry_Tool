@@ -1,18 +1,18 @@
 # Final stacked model vs Joseph's models: comparable metrics
 
-Every number is MAE in machines, washers / dryers, on Joseph's split (fit 309 / validation 55 / test 91 days) and his rest-of-day protocol: hourly origins 00:00-22:00 with 80 minutes of history, 10-minute steps to 23:50, predictions clipped to [0, capacity] and rounded, MAE pooled over every scored point. Groups overlap (Bousfield is one of the 3 long-history halls), as in Joseph's tables.
+Every number is MAE in machines, washers / dryers, on Joseph's split (fit 309 / validation 55 / test 91 days) and his rest-of-day protocol: hourly origins 00:00-22:00 with 80 minutes of history, 10-minute steps to 23:50, predictions clipped to [0, capacity] and rounded, MAE pooled over every scored point. Groups are Joseph's; the 3 long-history halls are Bousfield, FAR and Orchard Downs.
 
-**How this was checked.** The final model's saved forecasts were rescored with Joseph's own loader, origins and `protocol.score`, and the baselines with his `baselines.py`. All 432 numbers (overall, 7 horizons, Bousfield by horizon, 4 groups, 17 halls; validation and test; final model and both baselines) agree with final_model.py's CSVs to within 4e-16, with identical origin and point counts (6,164 / 474,628 validation; 9,997 / 769,319 test). Joseph's numbers are taken from his result files; each one was checked to appear there verbatim.
+**How this was checked.** The final model's saved forecasts were rescored with Joseph's own loader, origins and `protocol.score`, and the baselines with his `baselines.py`. All 336 numbers (overall, 7 horizons, 3 groups, 17 halls; validation and test; final model and both baselines) agree with final_model.py's CSVs to within 4e-16, with identical origin and point counts (6,164 / 474,628 validation; 9,997 / 769,319 test). Joseph's numbers are taken from his result files; each one was checked to appear there verbatim.
 
 ## Test days, by group of halls
 
-| Model | All halls | Bousfield | 3 long-history halls | 14 short-history halls |
-|---|---|---|---|---|
-| Stacked trees, final (final_model.py) | 1.991 / 1.932 | 1.738 / 1.604 | 2.318 / 2.242 | 1.446 / 1.415 |
-| Stacked trees, earlier (meta_eval.py) | 1.953 / 1.918 | 1.747 / 1.608 | 2.316 / 2.251 | 1.348 / 1.362 |
-| Chronos-2 zero-shot | 1.703 / 1.695 | 1.467 / 1.329 | 2.015 / 1.977 | 1.183 / 1.226 |
-| Hold last value | 3.048 / 3.332 | 2.360 / 2.280 | 3.566 / 3.847 | 2.186 / 2.474 |
-| Typical day | 2.952 / 3.234 | 2.114 / 2.002 | 3.286 / 3.527 | 2.396 / 2.744 |
+| Model | All halls | 3 long-history halls | 14 short-history halls |
+|---|---|---|---|
+| Stacked trees, final (final_model.py) | 1.991 / 1.932 | 2.318 / 2.242 | 1.446 / 1.415 |
+| Stacked trees, earlier (meta_eval.py) | 1.953 / 1.918 | 2.316 / 2.251 | 1.348 / 1.362 |
+| Chronos-2 zero-shot | 1.703 / 1.695 | 2.015 / 1.977 | 1.183 / 1.226 |
+| Hold last value | 3.048 / 3.332 | 3.566 / 3.847 | 2.186 / 2.474 |
+| Typical day | 2.952 / 3.234 | 3.286 / 3.527 | 2.396 / 2.744 |
 
 ## Test days, all halls, by horizon (minutes ahead)
 
@@ -26,12 +26,12 @@ Every number is MAE in machines, washers / dryers, on Joseph's split (fit 309 / 
 
 ## Validation days, by group of halls
 
-| Model | All halls | Bousfield | 3 long-history halls | 14 short-history halls |
-|---|---|---|---|---|
-| Stacked trees, final (final_model.py) | 2.084 / 2.003 | 1.760 / 1.451 | 2.380 / 2.270 | 1.618 / 1.583 |
-| Chronos-2 zero-shot | 1.872 / 1.845 | 1.500 / 1.177 | 2.076 / 1.973 | 1.550 / 1.643 |
-| Hold last value | 3.183 / 3.460 | 2.421 / 2.052 | 3.639 / 3.876 | 2.463 / 2.804 |
-| Typical day | 2.984 / 3.240 | 2.215 / 1.956 | 3.402 / 3.617 | 2.327 / 2.647 |
+| Model | All halls | 3 long-history halls | 14 short-history halls |
+|---|---|---|---|
+| Stacked trees, final (final_model.py) | 2.084 / 2.003 | 2.380 / 2.270 | 1.618 / 1.583 |
+| Chronos-2 zero-shot | 1.872 / 1.845 | 2.076 / 1.973 | 1.550 / 1.643 |
+| Hold last value | 3.183 / 3.460 | 3.639 / 3.876 | 2.463 / 2.804 |
+| Typical day | 2.984 / 3.240 | 3.402 / 3.617 | 2.327 / 2.647 |
 
 ## Validation days, all halls, by horizon (minutes ahead)
 
@@ -43,24 +43,6 @@ Every number is MAE in machines, washers / dryers, on Joseph's split (fit 309 / 
 | Typical day | 2.610 / 2.968 | 2.679 / 2.988 | 2.640 / 2.996 | 2.577 / 2.959 | 2.515 / 2.884 | 2.449 / 2.695 | 3.345 / 3.466 |
 
 Chronos-2's validation by-horizon figures are reported to 2 decimals in Joseph's file.
-
-## Bousfield by horizon (the SARIMA comparison)
-
-Test days. Chronos-2's Bousfield by-horizon numbers are not in Joseph's files yet.
-
-| Model | All | 10 | 30 | 60 | 120 | 180 | 360 | 720 |
-|---|---|---|---|---|---|---|---|---|
-| Stacked trees, final (final_model.py) | 1.738 / 1.604 | 0.640 / 0.469 | 1.163 / 0.830 | 1.419 / 1.196 | 1.434 / 1.326 | 1.442 / 1.377 | 1.549 / 1.432 | 2.210 / 1.908 |
-| Hold last value | 2.360 / 2.280 | 0.601 / 0.511 | 1.339 / 1.087 | 1.750 / 1.561 | 1.843 / 1.662 | 1.993 / 1.849 | 2.462 / 2.364 | 2.924 / 2.854 |
-| Typical day | 2.114 / 2.002 | 1.886 / 1.884 | 1.846 / 1.861 | 1.937 / 1.861 | 1.890 / 1.817 | 1.817 / 1.763 | 1.769 / 1.608 | 2.489 / 2.147 |
-
-Validation days. Chronos-2's Bousfield by-horizon numbers are not in Joseph's files yet.
-
-| Model | All | 10 | 30 | 60 | 120 | 180 | 360 | 720 |
-|---|---|---|---|---|---|---|---|---|
-| Stacked trees, final (final_model.py) | 1.760 / 1.451 | 0.655 / 0.452 | 1.225 / 0.721 | 1.529 / 1.093 | 1.474 / 1.281 | 1.454 / 1.282 | 1.506 / 1.285 | 2.221 / 1.688 |
-| Hold last value | 2.421 / 2.052 | 0.651 / 0.478 | 1.417 / 0.953 | 1.890 / 1.503 | 1.924 / 1.669 | 2.024 / 1.689 | 2.468 / 2.083 | 3.011 / 2.439 |
-| Typical day | 2.215 / 1.956 | 1.923 / 1.769 | 1.897 / 1.782 | 2.025 / 1.806 | 1.958 / 1.778 | 1.894 / 1.712 | 1.818 / 1.526 | 2.567 / 2.036 |
 
 ## Test days, by hall
 
@@ -93,4 +75,4 @@ Chronos-2 zero-shot is ahead of the final stacked model in 14 of 17 halls for wa
 - **Validation numbers are comparable too:** the final model's validation row comes from the models trained on the 309 fit days only, with the typical-day profile from fit days, which matches how Joseph's models are chosen.
 - **History seen differs by model, by design:** the stacked trees see 80 minutes plus a typical-day profile from training days; Chronos-2 zero-shot sees up to 8,192 steps (about 57 days) of real history, which can include earlier held-out days.
 - **One-step (spot) prediction:** only the stacked trees were scored on it (final_model output/test_spot.csv); Joseph's plan skips it. The closest shared number is the 10-minute column of the forecast tables, which uses hourly origins only.
-- **Bousfield washers** have a five-week data gap (about Aug 24 - Sep 27, 2026) that affects every model's Bousfield washer results.
+- **Bousfield washers** have a five-week data gap (about Aug 24 - Sep 27, 2026) that affects every model's washer results for Bousfield and the pooled washer results.

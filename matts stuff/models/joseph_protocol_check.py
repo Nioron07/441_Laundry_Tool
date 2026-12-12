@@ -50,15 +50,12 @@ REPORTED = {
         (0.792, 0.655), (1.353, 0.944), (1.502, 1.224), (1.492, 1.530), (1.465, 1.557), (1.457, 1.514), (1.954, 1.908)])},
     **{("test", EARLIER, "All halls", h): v for h, v in zip(REPORT_HORIZONS, [
         (0.792, 0.632), (1.365, 0.960), (1.564, 1.330), (1.586, 1.603), (1.599, 1.663), (1.744, 1.791), (2.406, 2.324)])},
-    ("test", CHRONOS, "Bousfield", "all"): (1.467, 1.329),
     ("test", CHRONOS, "3 long-history halls", "all"): (2.015, 1.977),
     ("test", CHRONOS, "14 short-history halls", "all"): (1.183, 1.226),
-    ("test", EARLIER, "Bousfield", "all"): (1.747, 1.608),
     ("test", EARLIER, "3 long-history halls", "all"): (2.316, 2.251),
     ("test", EARLIER, "14 short-history halls", "all"): (1.348, 1.362),
     # josephs stuff/step4-zero-shot-results.md (validation days, the chosen maximum history)
     ("validation", CHRONOS, "All halls", "all"): (1.872, 1.845),
-    ("validation", CHRONOS, "Bousfield", "all"): (1.500, 1.177),
     ("validation", CHRONOS, "3 long-history halls", "all"): (2.076, 1.973),
     ("validation", CHRONOS, "14 short-history halls", "all"): (1.550, 1.643),
 }
@@ -131,11 +128,7 @@ for split in ("validation", "test"):
                       f[(f["scope"] == "All halls") & (f["horizon"] == "all")]["mae"].iloc[0])]
             pairs += [("all halls, %d min" % h, bh.loc[h, k],
                        f[(f["scope"] == "All halls") & (f["horizon"] == str(h))]["mae"].iloc[0]) for h in REPORT_HORIZONS]
-            bous = O.hall == D.BOUSFIELD
-            for h in REPORT_HORIZONS:
-                e = s.err[k][bous][:, h // D.STEP - 1]
-                pairs.append(("Bousfield, %d min" % h, float(np.nanmean(e)),
-                              f[(f["scope"] == "Bousfield") & (f["horizon"] == str(h))]["mae"].iloc[0]))
+            bg = bg.drop(index="Bousfield")          # Joseph's Bousfield row was for SARIMA, which is dropped
             for grp in bg.index:
                 x = g[(g["method"] == meth) & (g["kind"] == k) & (g["group"] == grp)]
                 pairs.append(("group %s" % grp, bg.loc[grp, "%s_mae" % k], x["mae"].iloc[0]))
@@ -153,12 +146,11 @@ for split in ("validation", "test"):
                 rows.append({"split": split, "model": model, "scope": grp, "horizon": "all", "kind": k,
                              "mae": bg.loc[grp, "%s_mae" % k], "points": int(bg.loc[grp, "%s_points" % k]),
                              "source": "rescored here with josephs_stuff.protocol.score"})
-            for scope, mask in (("All halls", np.ones(len(O), bool)), ("Bousfield", O.hall == D.BOUSFIELD)):
-                for h in REPORT_HORIZONS:
-                    e = s.err[k][mask][:, h // D.STEP - 1]
-                    rows.append({"split": split, "model": model, "scope": scope, "horizon": h, "kind": k,
-                                 "mae": float(np.nanmean(e)), "points": int(np.isfinite(e).sum()),
-                                 "source": "rescored here with josephs_stuff.protocol.score"})
+            for h in REPORT_HORIZONS:
+                e = s.err[k][:, h // D.STEP - 1]
+                rows.append({"split": split, "model": model, "scope": "All halls", "horizon": h, "kind": k,
+                             "mae": float(np.nanmean(e)), "points": int(np.isfinite(e).sum()),
+                             "source": "rescored here with josephs_stuff.protocol.score"})
             for h in bha.index:
                 rows.append({"split": split, "model": model, "scope": "hall %d %s" % (h, data.hall_names[int(h)]),
                              "horizon": "all", "kind": k, "mae": bha.loc[h, "%s_mae" % k],
@@ -205,15 +197,15 @@ def table(header, body):
     return out
 
 
-GROUPS = ("All halls", "Bousfield", "3 long-history halls", "14 short-history halls")
+GROUPS = ("All halls", "3 long-history halls", "14 short-history halls")
 md = ["# Final stacked model vs Joseph's models: comparable metrics", "",
       "Every number is MAE in machines, washers / dryers, on Joseph's split (fit 309 / validation 55 / test 91 days) "
       "and his rest-of-day protocol: hourly origins 00:00-22:00 with 80 minutes of history, 10-minute steps to 23:50, "
-      "predictions clipped to [0, capacity] and rounded, MAE pooled over every scored point. Groups overlap "
-      "(Bousfield is one of the 3 long-history halls), as in Joseph's tables.", "",
+      "predictions clipped to [0, capacity] and rounded, MAE pooled over every scored point. Groups are Joseph's; "
+      "the 3 long-history halls are Bousfield, FAR and Orchard Downs.", "",
       "**How this was checked.** The final model's saved forecasts were rescored with Joseph's own loader, origins and "
-      "`protocol.score`, and the baselines with his `baselines.py`. All %d numbers (overall, 7 horizons, Bousfield by "
-      "horizon, 4 groups, 17 halls; validation and test; final model and both baselines) agree with final_model.py's "
+      "`protocol.score`, and the baselines with his `baselines.py`. All %d numbers (overall, 7 horizons, "
+      "3 groups, 17 halls; validation and test; final model and both baselines) agree with final_model.py's "
       "CSVs to within %.0e, with identical origin and point counts (6,164 / 474,628 validation; 9,997 / 769,319 test). "
       "Joseph's numbers are taken from his result files; each one was checked to appear there verbatim." % (len(diffs), max(worst, 1e-16)),
       ""]
@@ -228,14 +220,6 @@ for split in ("test", "validation"):
                 [[mm] + [get(split, mm, "All halls", h) for h in REPORT_HORIZONS] for mm in models])
     if split == "validation":
         md += ["", "Chronos-2's validation by-horizon figures are reported to 2 decimals in Joseph's file."]
-    md += [""]
-
-md += ["## Bousfield by horizon (the SARIMA comparison)", ""]
-for split in ("test", "validation"):
-    md += ["%s days. Chronos-2's Bousfield by-horizon numbers are not in Joseph's files yet." % split.capitalize(), ""]
-    md += table(["Model", "All"] + [str(h) for h in REPORT_HORIZONS],
-                [[mm, get(split, mm, "Bousfield")] + [get(split, mm, "Bousfield", h) for h in REPORT_HORIZONS]
-                 for mm in (FINAL, "Hold last value", "Typical day")])
     md += [""]
 
 hall_scopes = [s for s in C[(C["split"] == "test") & (C["model"] == FINAL)]["scope"].unique() if s.startswith("hall ")]
@@ -270,7 +254,7 @@ md += ["## What is and is not comparable", "",
        "Joseph's plan skips it. The closest shared number is the 10-minute column of the forecast tables, which uses "
        "hourly origins only.",
        "- **Bousfield washers** have a five-week data gap (about Aug 24 - Sep 27, 2026) that affects every model's "
-       "Bousfield washer results.", ""]
+       "washer results for Bousfield and the pooled washer results.", ""]
 
 (OUT / "comparison_with_joseph.md").write_text("\n".join(md), encoding="utf-8")
 print("\n".join(md))
