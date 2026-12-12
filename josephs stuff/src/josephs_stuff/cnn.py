@@ -305,6 +305,17 @@ def run_one(model_cls, config: dict, name: str, data: LaundryData, tensors: Tens
     return result
 
 
+def finished_runs(smoke: bool = False) -> list[dict]:
+    """Every finished run in runs/temporal_cnn/: its folder, name (without the smoke prefix),
+    settings, result and history. Smoke runs only with smoke=True, real runs only without."""
+    out = []
+    for d in sorted(RUNS.glob("*")) if RUNS.exists() else []:
+        if d.is_dir() and d.name.startswith("smoke_") == smoke and (d / "result.json").exists() and (d / "model.pt").exists():
+            out.append({"dir": d, "name": d.name.removeprefix("smoke_"), "settings": json.loads((d / "settings.json").read_text()),
+                        "result": json.loads((d / "result.json").read_text()), "history": pd.read_csv(d / "history.csv")})
+    return out
+
+
 def load(model_cls, folder: Path, tensors: Tensors):
     """The model a finished run saved, in evaluation mode."""
     config = json.loads((folder / "settings.json").read_text())
