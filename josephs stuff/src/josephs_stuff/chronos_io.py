@@ -87,8 +87,11 @@ def pipeline():
     return _PIPELINE
 
 
-def forecast(data: LaundryData, origins: Origins, context_steps: int, cache=None, chunk: int = 1024):
-    """Zero-shot forecasts in machines for every origin: ({kind: [n, 143]}, note for the log).
+def forecast(data: LaundryData, origins: Origins, context_steps: int, cache=None, chunk: int = 1024, pipe=None):
+    """Forecasts in machines for every origin: ({kind: [n, 143]}, note for the log).
+
+    pipe: a function returning the pipeline to forecast with; by default the pretrained (zero-shot)
+    model. It is called only if forecasts have to be made.
 
     With `cache` (a path), forecasts made by an earlier run for exactly these origins are loaded
     instead of being made again; otherwise they are made and saved there.
@@ -101,12 +104,13 @@ def forecast(data: LaundryData, origins: Origins, context_steps: int, cache=None
             made = datetime.fromtimestamp(cache.stat().st_mtime).strftime("%Y-%m-%d %H:%M")
             took = " in %.1f min" % float(z["minutes"]) if "minutes" in z else ""
             return {k: z[k].astype(np.float64) for k in KINDS}, "loaded from %s (forecast %s%s)" % (cache.name, made, took)
+    model = (pipe or pipeline)()
     t = time.perf_counter()
     parts = {k: [] for k in KINDS}
     for a in range(0, len(origins), chunk):
         mask = np.zeros(len(origins), dtype=bool)
         mask[a:a + chunk] = True
-        p = predict(pipeline(), data, origins.subset(mask), context_steps)
+        p = predict(model, data, origins.subset(mask), context_steps)
         for k in KINDS:
             parts[k].append(p[k])
     pred = {k: np.concatenate(v) for k, v in parts.items()}

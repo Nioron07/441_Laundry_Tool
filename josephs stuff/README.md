@@ -9,7 +9,7 @@ This folder compares four forecasting models against Matt's tree models on washe
 | Candidate | Folder |
 | --- | --- |
 | Chronos-2, zero-shot | `models/chronos2_zero_shot/` |
-| Chronos-2, fine-tuned | `models/chronos2_fine_tuned/` (nothing yet) |
+| Chronos-2, fine-tuned | `models/chronos2_fine_tuned/` (scripts written Dec 12; nothing trained yet) |
 | SARIMA | Dropped on Dec 12, not run (see below) |
 | Temporal CNN | `models/temporal_cnn/` (nothing yet) |
 
@@ -19,6 +19,8 @@ Code shared by every candidate (loader, scoring, baselines, reporting) is in `sr
 | --- | --- | --- |
 | `models/chronos2_zero_shot/select_history_length.py` | [`select_history_length output/`](models/chronos2_zero_shot/select_history_length%20output/) | Validation days: Chronos-2 zero-shot at four history lengths, and the chosen length in detail |
 | `models/chronos2_zero_shot/test_eval.py` | [`test_eval output/`](models/chronos2_zero_shot/test_eval%20output/) | Test days: Chronos-2 zero-shot next to Matt's stacked trees and the two baselines |
+| `models/chronos2_fine_tuned/fine_tune.py` | None in git; each run writes to `runs/chronos2_fine_tuned/<name>/` | One fine-tuning run with one set of settings. Its training loop is written by hand; the pieces around it are in `src/josephs_stuff/chronos_tune.py` |
+| `models/chronos2_fine_tuned/select_config.py` | `select_config output/` (not run yet) | Validation days: every fine-tuning run next to zero-shot and the baselines, and the chosen run in detail |
 
 The tables and charts follow Matt's `meta_eval.py` and `recursive_eval.py`: MAE, RMSE, bias, exactly right and within one machine; overall, by horizon, by horizon band, busy rows, by hall, and by forecast start hour. The shared code is `src/josephs_stuff/report.py`.
 
@@ -46,8 +48,8 @@ Each entry in the comparison is a full recipe: the model, the shape of the data 
 | **Told which hall** | Not applicable (one hall) | Yes, as a learned hall embedding | No | No |
 | **Other inputs** | None | The other machine type's past, calendar | The other machine type, calendar | Same as zero-shot |
 | **Target** | Fraction of machines free | Fraction of machines free | Fraction of machines free; the model rescales it itself | Same as zero-shot |
-| **Training method** | Parameters estimated once on Bousfield's training days, then held fixed at every origin | Trained on windows from training days; origins at any 10-minute mark | No training | LoRA fine-tuning with `Chronos2Pipeline.fit`; the library draws training windows at random from each hall's series |
-| **Loss** | Likelihood (the `statsmodels` default) | Absolute error on the fraction, weighted by hall capacity, as Matt's trees | None | Chronos-2's own quantile loss; cannot be changed |
+| **Training method** | Parameters estimated once on Bousfield's training days, then held fixed at every origin | Trained on windows from training days; origins at any 10-minute mark | No training | LoRA fine-tuning with a hand-written training loop built from the library's own pieces; training windows are drawn at random from each hall's series, as the library's `fit` draws them |
+| **Loss** | Likelihood (the `statsmodels` default) | Absolute error on the fraction, weighted by hall capacity, as Matt's trees | None | Chronos-2's own quantile loss |
 | **Held-out days in training** | Marked missing | No training target falls on one | Not applicable | Set to missing in the training series |
 | **Chosen on validation** | The four orders p, q, P, Q, each 0 or 1 (16 combinations) | Network size, learning rate, dropout, batch size | Context length only | Context length, learning rate and number of steps |
 | **Forecast produced** | All steps to 23:50 from fixed parameters | All 143 steps in one pass | 21 quantiles per step; the median is used | Same as zero-shot |
@@ -112,7 +114,7 @@ Each point gives the choice, the reason, and the evidence. "Forced" means the mo
 - **Its own history length, 1 day or 1 week (chosen, tentative; the upper limit is forced).** Each Chronos-2 model uses the length that works best for it on validation, within what it can run. An earlier version of this plan gave both the same length.
   - *Evidence:* in a fine-tuning trial at a 1-week history, a batch of 128 series used 7.8 GB of the 12 GB GPU. At a 4-week history a batch of 64 series needed the whole card. Smaller batches were not tried.
   - *Consequence:* if zero-shot chooses a longer history, the gap between the two Chronos-2 rows reflects history length as well as fine-tuning. Zero-shot is scored at every length on validation days, so its error at the fine-tuned model's length can be reported next to it.
-- **Quantile loss, not Matt's capacity-weighted loss (forced).** The `fit` method trains with the model's own loss and has no argument to replace it.
+- **Quantile loss, not Matt's capacity-weighted loss (kept).** The model is trained with its own loss, as the library's `fit` method does. Since Dec 12 the training loop is written by hand, so the loss could be replaced; it has not been.
   - *Consequence:* large halls do not count for more during its training, although they still dominate the pooled score.
 - **Training windows drawn by the library (forced).** `fit` picks a random position in each series and uses the steps after it as the target. We cannot hand it a list of origins.
   - *Consequence:* held-out days are set to missing in the training series, which the library leaves out of the loss. Those days are then also missing from the history the model trains on, while the history at forecast time is complete.
