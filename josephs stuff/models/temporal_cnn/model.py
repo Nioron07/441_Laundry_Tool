@@ -26,7 +26,35 @@ arXiv:1803.01271, section 3.4):
 """
 import torch
 from torch import nn
+from torch.nn.utils.parametrizations import weight_norm
+from collections import OrderedDict
 
+class ResidualBlock(nn.Module):
+    def __init__(self, in_, out, kernel_size, dilation, dropout):
+        super().__init__()
+
+        self.padding = (kernel_size - 1) * dilation
+
+        self.wn_dcc_1 = weight_norm(nn.Conv1d(in_, out, kernel_size, dilation=dilation, padding=self.padding))
+        self.wn_dcc_2 = weight_norm(nn.Conv1d(out, out, kernel_size, dilation=dilation, padding=self.padding))
+
+        self.relu = nn.ReLU()
+        self.dropout = nn.Dropout1d(dropout)
+        
+        self.conv1x1 = nn.Conv1d(in_, out, 1) if in_ != out else None
+
+    def forward(self, x):
+        y = self.wn_dcc_1(x)[:, :, :-self.padding]
+        y = self.relu(y)
+        y = self.dropout(y)
+
+        y = self.wn_dcc_2(y)[:, :, :-self.padding]
+        y = self.relu(y)
+        y = self.dropout(y)
+
+        res = x if self.conv1x1 is None else self.conv1x1(x)
+    
+        return self.relu(res + y)
 
 class TemporalCNN(nn.Module):
     def __init__(self, n_halls: int, n_future: int, channels: int, kernel_size: int, dropout: float,
@@ -42,7 +70,25 @@ class TemporalCNN(nn.Module):
         timeline_levels   residual blocks in the forecast timeline; enough for it to see all 143 steps
         """
         super().__init__()
-        raise NotImplementedError("the network is not written yet")
+
+        history_stack = []
+        for i in range(history_levels):
+            c_0 = channels if i != 0 else 2
+            dialation = 2**i
+            
+            history_stack.append(ResidualBlock(c_0, channels, kernel_size, dialation, dropout))
+
+        timeline_stack = []
+        for i in range(timeline_levels):
+            c_0 = channels if i != 0 else 23 + channels + hall_embedding
+            dialation = 2**i
+            
+            timeline_stack.append(ResidualBlock(c_0, channels, kernel_size, dialation, dropout))
+            
+        self.history_stack = nn.ModuleList(history_stack)
+        self.hall_embedding = nn.Embedding(n_halls, hall_embedding)
+        self.timeline_stack = nn.ModuleList(timeline_stack)
+        self.conv1x1 = nn.Conv1d(channels, 2, 1)
 
     def forward(self, history: torch.Tensor, hall: torch.Tensor, future: torch.Tensor) -> torch.Tensor:
         """
@@ -51,4 +97,12 @@ class TemporalCNN(nn.Module):
         future   [B, 23, 143]  known-in-advance features of each forecast step
         returns  [B, 2, 143]   forecast fraction of washers / dryers free at each step (no activation)
         """
-        raise NotImplementedError("the network is not written yet")
+
+        history = self.history_stack(history)[:, :, -1][:, :, None].expand(-1, -1, 143)
+        hall = self.hall_embedding(hall)[:, :, None].expand(-1, -1, 143)
+        joined = torch.cat([history, hall, future], dim=1)
+
+        joined = self.timeline_stack(joined)
+        joined = self.conv1x1(joined)
+        
+        raise joined
