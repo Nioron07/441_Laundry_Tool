@@ -64,7 +64,28 @@ run.log("%d trainable parameters (LoRA adapters) of %d; a validation check score
 #   check(model)                               {"washers": MAE, "dryers": MAE, "mean": MAE} on the validation days
 #   run.record(step, train_loss, val=None)     a row in history.csv (val = what check returned, or leave it out)
 #   run.keep(model, step)                      save this model as the run's checkpoint (replaces the last one kept)
-raise NotImplementedError("the training loop is not written yet")
+
+opt_params = T.trainable(model)
+best_val_mean = float("inf")
+opt = torch.optim.AdamW(opt_params, lr=args.lr)
+total = 0
+for step in range(1, args.steps + 1):
+    _batch = next(batches)
+    _loss = T.loss(model, _batch)
+    total += _loss.detach()
+    _loss.backward()
+    opt.step()
+    opt.zero_grad()
+
+    if step % args.check_every == 0:
+        ch = check(model)
+        run.record(step, total / args.check_every, ch)
+        total = 0
+
+        if ch['mean'] < best_val_mean:
+            best_val_mean = ch["mean"]
+            run.keep(model, step)
+
 # ==================================================================================================
 
 run.finish()
