@@ -86,7 +86,10 @@ Each point gives the choice, the reason, and the evidence. "Forced" means the mo
 - **Two-stage network (chosen, Dec 12).** Convolutions over the 9 history steps give one vector. That vector, the hall embedding and each forecast step's calendar features form a 143-step sequence, and convolutions along it give the forecast for washers and dryers.
   - *Reason:* the weights are shared across forecast steps, so a time of day is learned once whatever the origin. The alternative of one long sequence of past and future steps needs a receptive field of about 150 steps, so a deeper network than this design.
 - **ReLU and weight normalisation (chosen, Dec 12),** as in Bai, Kolter and Koltun (2018), "An Empirical Evaluation of Generic Convolutional and Recurrent Networks for Sequence Modeling", arXiv:1803.01271, section 3.4.
-  - *Skip connections (added Dec 12):* each stack is made of the paper's residual blocks: two convolutions, with the block's input added to its output. An earlier decision that day left them out.
+  - *Residual connections (added Dec 12):* each stack is made of the paper's residual blocks: two convolutions, with the block's input added to their output, then ReLU (the paper's equation 3). An earlier decision that day left them out. These are not skip connections: the paper states that its network has "no skip connections across layers", and neither has ours.
+  - *Also from the paper (Dec 12):* padding on the left only with the right end trimmed, so no step sees later steps (section 3.2), and spatial dropout, which zeroes a whole channel at a time (section 3.4).
+  - *The history vector (chosen, Dec 12):* the history stack's output at the last of the 9 steps, the one position that has seen all 9 values.
+  - *Joining the inputs (chosen, Dec 12):* the history vector and the hall embedding are repeated along the 143 forecast steps and concatenated with the step features. The output layer is a 1x1 convolution.
   - *Difference from that paper:* all forecast steps come out in one pass.
 - **No activation on the output layer (chosen, Dec 12).** Predictions may fall outside 0 to 1; the scoring protocol clips them.
 - **AdamW, constant learning rate, default weight decay (chosen, Dec 12).** Weight decay is left at the `torch.optim.AdamW` default (0.01) and not searched, for simplicity.

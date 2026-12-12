@@ -7,14 +7,22 @@ Design (the plan's "Temporal CNN" section; residual blocks as in Bai, Kolter and
 "An Empirical Evaluation of Generic Convolutional and Recurrent Networks for Sequence Modeling",
 arXiv:1803.01271, section 3.4):
 
-  1. History encoder: convolutions over the 9 history steps (2 channels: washers, dryers), reduced
-     to one vector per forecast.
+  1. History encoder: convolutions over the 9 history steps (2 channels: washers, dryers). The
+     history vector is the stack's output at the last step, the origin: the one position that has
+     seen all 9 values.
   2. Forecast timeline: a 143-step sequence in which every step holds its own `future` features,
      the history vector and the hall embedding. Convolutions along it give 2 values per step.
   3. Each stack is made of residual blocks. One block: two convolutions with weight normalisation,
-     each followed by ReLU and dropout, plus a skip connection that adds the block's input to its
-     output (through a 1x1 convolution when the channel counts differ). Block i uses dilation 2**i.
-  4. The output layer has no activation.
+     each followed by ReLU and spatial dropout, plus a residual connection: the block's input x is
+     added to the convolutions' output F(x) (through a 1x1 convolution when the channel counts
+     differ) and the block returns ReLU(x + F(x)), the paper's equation 3. Block i uses dilation
+     2**i. These are residual connections, not skip connections: the paper has "no skip
+     connections across layers", and neither has this network.
+  4. Padding is on the left only, with the right end trimmed, so no step sees later steps
+     (the paper's causal convolutions, section 3.2).
+  5. On the timeline the history vector and the hall embedding are repeated along the 143 steps
+     and concatenated with `future` along the channel axis.
+  6. The output layer is a 1x1 convolution with no activation.
 """
 import torch
 from torch import nn
