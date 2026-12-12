@@ -2,7 +2,7 @@
 
 This folder compares four forecasting models against Matt's tree models on washer and dryer availability in the residence halls. The full plan, with Matt's setup and all reference numbers, is in [forecasting-comparison-plan.md](forecasting-comparison-plan.md).
 
-**Status (Dec 10, 2026):** the environment is installed, the shared loader and scoring reproduce Matt's baselines exactly, and the timing checks are done; see [setup-test-results.md](setup-test-results.md). Chronos-2 zero-shot has been run on validation days and its history length chosen; see [step4-zero-shot-results.md](step4-zero-shot-results.md). No model has been trained for real or scored on test days yet. The descriptions below are what each model will be, and the evidence is what has been established so far.
+**Status (Dec 10, 2026):** the environment is installed, the shared loader and scoring reproduce Matt's baselines exactly, and the timing checks are done; see [setup-test-results.md](setup-test-results.md). Chronos-2 zero-shot has been run on validation days and its history length chosen; see [step4-zero-shot-results.md](step4-zero-shot-results.md). Zero-shot Chronos-2 has also had its one test-day scoring: 1.703 washers / 1.695 dryers, against 1.953 / 1.918 for Matt's stacked trees; see [test-results.md](test-results.md). No other model has been trained for real or scored on test days yet. The descriptions below are what each model will be, and the evidence is what has been established so far.
 
 ## What "model" means here
 
@@ -75,7 +75,7 @@ Each point gives the choice, the reason, and the evidence. "Forced" means the mo
 - **No chaining of forecasts (forced, in our favour).** One pass covers the whole horizon.
   - *Evidence:* the published model config allows up to 8,192 steps of history and 1,024 steps of forecast. Our longest forecast is 143 steps.
 - **Median as the forecast (chosen).** The model returns 21 quantiles per step. The median is the natural single number for an absolute-error score.
-- **Tested so far:** run on every validation origin at four history lengths (plan step 4). It beats both baselines on validation days (hold last value 3.183 / 3.460, typical day 2.984 / 3.240). It has not been scored on test days.
+- **Tested so far:** run on every validation origin at four history lengths (plan step 4). It beats both baselines on validation days (hold last value 3.183 / 3.460, typical day 2.984 / 3.240). On test days it scores 1.703 / 1.695, ahead of Matt's stacked trees (1.953 / 1.918), with far more history than the trees see.
 
 ### Chronos-2, fine-tuned
 

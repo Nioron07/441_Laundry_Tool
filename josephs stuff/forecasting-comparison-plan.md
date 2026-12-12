@@ -5,7 +5,7 @@ Revised Dec 10, 2026 (third revision). The second revision folded in the check o
 ## Notes for the implementing agent
 
 - Follow the "Order of work" section step by step.
-- Do not score any model on the test days before step 9. Reproducing Matt's two model-free baselines on test days (step 2) is the one exception, because it only checks the loader.
+- Do not score any model on the test days before step 9. Reproducing Matt's two model-free baselines on test days (step 2) is one exception, because it only checks the loader. The other is zero-shot Chronos-2, which was scored on test days on Dec 11 at the user's request once its only setting was fixed (see step 9). Its test numbers must not inform any choice for the remaining models.
 - The "Open questions" section lists things not yet known. Resolve the ones marked "check in code or docs" yourself and report what you found. Ask the user about the ones marked "user decision"; use the stated default if the user is unavailable.
 - Chronos-2 argument names and limits in this plan were read from the source of the installed `chronos-forecasting` 2.3.2 and the published model config on Dec 10. Nothing has been run with them yet, so treat behaviour (as opposed to names) as unconfirmed. `statsmodels` argument names are still from memory.
 - Facts about Matt's setup below were reproduced from his code, logs and the rebuilt dataset on Dec 10. If the data disagrees with this file, trust the data and say so.
@@ -356,6 +356,7 @@ All training runs locally on one laptop (RTX 5070 Ti, 12 GB). The target finish 
 - [ ] 7. Chronos-2: run the fine-tuning search at a 1-week context and at a 1-day context (about 2 hours each), and keep the better on validation.
 - [ ] 8. Freeze every chosen configuration in a commit, then refit each on all 364 training days.
 - [ ] 9. Score the test days once per model.
+  - [x] Chronos-2 zero-shot: scored early, on Dec 11, at the user's request, because it had nothing left to choose. Test MAE 1.703 washers / 1.695 dryers, against 1.953 / 1.918 for Matt's stacked trees; see `test-results.md`. Do not score it again, and do not use this number when choosing settings for the other models.
 - [ ] 10. Write up the tables, by-horizon errors, plots and caveats. Replace the Bousfield placeholder with Matt's by-horizon numbers first.
 
 If time runs short, drop work in this order: the 1-day fine-tuning search, extra zero-shot context lengths, the CNN seed reruns, then the SARIMA grid (fall back to one hand-picked order).
