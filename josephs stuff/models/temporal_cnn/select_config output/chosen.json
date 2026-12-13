@@ -1,0 +1,23 @@
+{
+  "trial": "trial_002",
+  "config": {
+    "learning_rate": 0.00014509354052531437,
+    "channels": 16,
+    "kernel_size": 3,
+    "dropout": 0.18038676187132976,
+    "batch_size": 512,
+    "hall_embedding": 4
+  },
+  "refit_epochs": 96,
+  "kept_epochs": [
+    96,
+    97,
+    77
+  ],
+  "runs": [
+    "trial_002_seed3",
+    "trial_002_seed2",
+    "trial_002_seed1"
+  ],
+  "shown_in_detail": "trial_002_seed2"
+}

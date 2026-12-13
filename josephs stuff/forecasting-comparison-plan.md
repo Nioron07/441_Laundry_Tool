@@ -23,7 +23,7 @@ Decisions already made:
 - **Hyperparameters come from the data or from validation error.** AIC is not used for selection.
 - **MAE is the primary metric,** computed the way Matt computes it.
 - **Foundation model is Chronos-2,** not Chronos-Bolt.
-- **SARIMA is fit on Bousfield only,** one model per machine type.
+- **SARIMA is dropped (decided Dec 12).** No SARIMA model was trained or scored. The search was changed on Dec 12 to choose all six settings (p, d, q, P, D, Q, each 0 or 1) on validation days, like every other model's settings. That is 128 runs, 96 of them slow. One measured training run on the whole series takes 15.3 minutes, so training alone is about 24 hours of CPU time, with the scoring passes on top, and the hard deadline is Dec 13. The contenders are now the temporal CNN and the two Chronos-2 models. The SARIMA text below is kept as a record of what was planned and measured.
 - **Both Chronos-2 models use a long context** (decided Dec 10). Zero-shot Chronos-2 is never trained on this data, so its context is its only knowledge of a hall. Fine-tuned Chronos-2 also uses a long context, because at 80 minutes the model loses the time of day, the weekday and the hall (see "Why Chronos-2 does not use Matt's 80 minutes"). Of the new models, only the CNN matches Matt's 80 minutes.
 - **Each Chronos-2 model uses the context length that is best for it, within what it can run** (decided Dec 10, tentative). Zero-shot takes the length with the lowest validation error among 1 day, 1 week, 4 weeks and the model's maximum. Fine-tuned Chronos-2 chooses its own length on validation between 1 day and 1 week; longer contexts cannot be fine-tuned on the 12 GB GPU. The two lengths may differ.
 - **Hall is not an input to Chronos-2** (decided Dec 10). The model cannot use a hall code. Each forecast is still made from one hall's own history and keeps its hall label.
@@ -40,7 +40,7 @@ Decisions already made:
 | `torch` | the temporal CNN; Chronos-2 runs on it | 2.15.0 (CUDA 13.2 build) |
 | `chronos-forecasting` | Chronos-2, zero-shot and fine-tuned | 2.3.2 (pinned `>=2.3,<3`) |
 | `peft` | LoRA fine-tuning of Chronos-2 | 0.22.0 |
-| `statsmodels` | SARIMA (`SARIMAX`) | 0.15.0 |
+| `statsmodels` | SARIMA (`SARIMAX`). Removed from the project on Dec 12 with SARIMA | was 0.15.0 |
 | `matplotlib` | figures | 3.11.2 |
 
 - **Checked on Dec 10:** all seven import under Python 3.14.7, `torch.cuda.is_available()` is true, and a matrix product runs on the RTX 5070 Ti.
@@ -167,7 +167,7 @@ Where Matt's detailed results live:
 | --- | --- | --- | --- | --- |
 | Hold last value (baseline) | All halls | Count at the origin | None | No |
 | Typical day (baseline) | All halls | None | Hall, weekday, hour | Median profile from training days |
-| SARIMA | Bousfield, both machine types | Long (days of that series) | None | Fit from scratch |
+| SARIMA (dropped Dec 12, not run) | Bousfield, both machine types | Long (days of that series) | None | Fit from scratch |
 | Temporal CNN | All halls, one global model | 80 minutes, as Matt | Other machine type's past, calendar, hall | Trained from scratch |
 | Chronos-2 (120M), zero-shot | All halls | Long: 8,192 steps (about 57 days), chosen on validation | Other machine type, calendar; no hall input | No |
 | Chronos-2 (120M), fine-tuned | All halls | Long, its own length chosen on validation (1 day or 1 week) | Same as zero-shot | Pretrained weights adapted (LoRA) |
@@ -198,6 +198,8 @@ The two baselines Matt already reports need no model, so they double as the load
 
 ### SARIMA
 
+**Dropped on Dec 12; not run.** The search was changed on Dec 12 to choose all six settings (p, d, q, P, D, Q, each 0 or 1) on validation days, like every other model's settings. That is 128 runs, 96 of them slow. One measured training run on the whole series takes 15.3 minutes, so training alone is about 24 hours of CPU time, with the scoring passes on top, and the hard deadline is Dec 13. Everything below in this section is the plan as it stood, kept for the record.
+
 SARIMA models one series at a time. It cannot model washers and dryers jointly or share information across halls, so it is fit separately per machine type on a single hall.
 
 - **Hall:** Bousfield (code 1, 17 washers / 22 dryers). It has all 455 days and behaves like an ordinary hall. Orchard Downs has 95 more rows but pools several laundry rooms and is the worst-scoring hall for every method. Two series in total.
@@ -220,6 +222,24 @@ SARIMA models one series at a time. It cannot model washers and dryers jointly o
 - **Output:** all 143 steps directly in one pass, with the loss masked for steps past 23:50.
 - **Loss:** capacity-weighted absolute error on the fraction, as Matt's trees use.
 - **Training windows:** origins may be any 10-minute mark on a fit day, not only on the hour, to get more samples. (Hourly origins alone give 28,666 on fit days.) Targets must lie on fit days.
+- **Architecture (decided Dec 12):** two stages.
+  - *History encoder:* convolutions over the 9 history steps (2 channels: washers, dryers), reduced to one vector.
+  - *Forecast timeline:* a 143-step sequence in which each step holds its own calendar features, the history vector and the hall embedding. Convolutions run along it and give two values per step (washers, dryers). The weights are shared across steps, so a time of day is learned once whatever the origin.
+  - *Considered and not chosen:* a fully connected output from the history vector with no forecast timeline, and one long sequence of the 9 past and 143 future steps (it needs a receptive field of about 150 steps, so a deeper network than the two-stage design).
+- **Layers (decided Dec 12; residual connections added later that day):** each stack is made of residual blocks as in Bai, Kolter and Koltun (2018), "An Empirical Evaluation of Generic Convolutional and Recurrent Networks for Sequence Modeling", arXiv:1803.01271, section 3.4. One block is two convolutions with weight normalisation, each followed by ReLU and dropout, plus a residual connection: the block's input x is added to the output F(x) of the two convolutions (through a 1x1 convolution when the channel counts differ), and the block gives Activation(x + F(x)), the paper's equation 3, with ReLU as the activation. Block i uses dilation 2^i. An earlier decision on Dec 12 left the residual connections out; they were added to bring the network closer to the paper.
+  - **Wording:** these are residual connections, not skip connections. The paper keeps the two apart: it uses residual blocks, and it states that the TCN has "no skip connections across layers" (section 3), meaning the WaveNet kind that run from every layer to the output. Our network has none of those either. Earlier notes and commit messages called the residual connections "skip connections"; that name was wrong.
+  - The output layer has no activation (decided Dec 12): predictions may fall outside 0 to 1, and the scoring protocol clips them.
+- **Network details (decided Dec 12), with the paper section each follows (arXiv:1803.01271):**
+  - *Padding:* on the left only, with the right end trimmed, so that no step sees later steps (section 3.2, causal convolutions with zero padding of length kernel size - 1).
+  - *Dropout:* spatial dropout, which zeroes a whole channel at a time (section 3.4).
+  - *Output layer:* a 1x1 convolution down to 2 channels (our choice; not from the paper).
+  - *Joining the inputs on the timeline:* the history vector and the hall embedding are repeated along the 143 steps and concatenated with the step features along the channel axis (23 + channels + hall embedding rows). The first timeline block takes that width directly; its residual path uses the 1x1 convolution because the widths differ. The alternative, a projection to `channels` before the first block, was not chosen: it adds a layer and narrows the input when `channels` is small.
+  - *The history vector:* the history stack's output at the last of the 9 steps, the origin. With left-only padding that is the one position that has seen all 9 values. Averaging over the steps, or a linear layer over all of them, was not chosen. With kernel 3 the stack reaches back 13 steps, so that position also sees four padded zeros; with kernel 5 it reaches back exactly 9.
+  - All parts of the network are now decided.
+- **Depth:** the number of blocks follows from the kernel size, so that the history stack sees all 9 history steps and the timeline stack all 143 forecast steps. A stack of L blocks sees 1 + 2 (k - 1) (2^L - 1) steps: 2 and 6 blocks for kernel 3, 1 and 5 for kernel 5.
+- **Features of each forecast step (decided Dec 12), 23 rows:** time of day as sine and cosine, weekday (7 indicators), month (12 indicators), day of month, and the horizon (how far the step is after the origin, 1/143 to 1). The first four are Matt's calendar fields (minute, hour, day, weekday, month) in a form a network can use. The horizon is what tells the network the origin's time.
+- **Code (written Dec 12):** the network is `models/temporal_cnn/model.py`, built by hand from torch modules. Everything around it is `src/josephs_stuff/cnn.py`: the data on the GPU, the loss, the training loop, the validation scoring. `train.py` trains one configuration and `search.py` runs the random search. Checked on Dec 12 with stand-in networks: the validation scoring gives hold last value's 3.183 / 3.460 exactly, and there are 178,173 training origins on the fit days.
+- **Optimiser (decided Dec 12):** AdamW with a constant learning rate and no schedule. Weight decay is the default of `torch.optim.AdamW` (0.01 in the installed `torch` 2.15.0) and is not searched, for simplicity.
 - **Search:** random search (Optuna or similar), time-boxed to about 3 hours; aim for 15 or more trials.
 - **Space:** learning rate 1e-4 to 1e-2 (log scale); 16, 32 or 64 channels; kernel 3 or 5; depth and dilation set to cover the 9-step history and the calendar sequence; dropout 0 to 0.3; batch size 128, 256 or 512; hall embedding size 4 or 8.
 - **Early stopping:** on validation-day loss, patience about 10 epochs. Record the best epoch.
@@ -233,7 +253,7 @@ SARIMA models one series at a time. It cannot model washers and dryers jointly o
 - **Call:** `predict(inputs, prediction_length=..., context_length=...)`. A `context_length` above the model's limit is reset to the limit. Missing values in the context are masked, not rejected.
 - **Context:** long. Use real history up to the origin, including earlier held-out days. Halls that started recently have less history than the context length; pass what exists.
 - **Context length:** chosen on validation days from 1 day (144 steps), 1 week (1,008), 4 weeks (4,032) and the model's maximum (8,192). The length with the lowest pooled MAE (washers and dryers averaged) is taken, with no tie-break towards shorter lengths. This is the only thing validation chooses for this model.
-- **Chosen (step 4, Dec 10): 8,192 steps.** Validation MAE is 1.872 washers / 1.845 dryers. The other lengths score 2.701 / 2.908 (1 day), 1.889 / 1.874 (1 week) and 1.874 / 1.849 (4 weeks), so the three long lengths are nearly tied. Full tables are in `step4-zero-shot-results.md`.
+- **Chosen (step 4, Dec 10): 8,192 steps.** Validation MAE is 1.872 washers / 1.845 dryers. The other lengths score 2.701 / 2.908 (1 day), 1.889 / 1.874 (1 week) and 1.874 / 1.849 (4 weeks), so the three long lengths are nearly tied. The tables and charts are in `models/chronos2_zero_shot/select_history_length output/`.
 - **Setup per origin:** forecast washers and dryers of a hall jointly as a multivariate target, with calendar fields as known-future covariates. Hall is not passed as an input (see the section below). The forecast is still made per hall from that hall's own history, so every forecast keeps its hall label.
 - **Horizon:** predict to 23:50 for each origin (variable length), or predict 143 steps and discard steps past 23:50.
 
@@ -242,7 +262,11 @@ SARIMA models one series at a time. It cannot model washers and dryers jointly o
 - **Context:** long, and chosen on validation for this model separately from zero-shot (decided Dec 10, tentative). The candidates are 1 day (144 steps) and 1 week (1,008). Longer contexts are left out because of GPU memory: at 4 weeks a batch of 64 series needs the whole 12 GB card (smaller batches were not tried). Pass the length being tried as `context_length` to both `fit` and `predict`. The 80-minute context was dropped; see the section below.
   - Consequence: if the two Chronos-2 models end up at different lengths, the gap between them reflects the context length as well as the fine-tuning. Step 4 scores zero-shot at every length on validation days, so a like-for-like comparison at the fine-tuned model's length is available there.
   - An earlier Dec 10 version of this plan fixed the fine-tuned model at the length zero-shot chose, to isolate the effect of fine-tuning. That was replaced by this rule.
-- **Tooling:** `Chronos2Pipeline.fit` from `chronos-forecasting`, with `finetune_mode="lora"`. The default mode is `"full"`, so LoRA must be requested. The settings to search are `learning_rate` (default 1e-6; the docstring suggests about 1e-5 for LoRA) and `num_steps` (default 1000). `batch_size` (default 256) counts every series in a batch, covariates included. `fit` returns a new pipeline and saves a checkpoint under `output_dir`.
+- **Tooling (changed Dec 12): a hand-written training loop,** not `Chronos2Pipeline.fit`. The loop is in `models/chronos2_fine_tuned/fine_tune.py`; everything around it is in `src/josephs_stuff/chronos_tune.py`, which takes `fit` apart into its pieces: the pretrained model with the library's default LoRA adapters, training batches drawn as `fit` draws them, the model's own quantile loss, and the shared validation scoring. The series are held on the GPU, and batches and validation scores are made there. Checked on Dec 12: a batch equals the library's batch for the same halls and positions, and the validation scoring reproduces the zero-shot scores exactly (1.889 / 1.874 at 1 week, 2.701 / 2.908 at 1 day). Measured: 0.38 s per step at a 1-week history and batch 128 (7.9 GB), and 70 s (1 week) or 17 s (1 day) to score all 6,164 validation origins. `models/chronos2_fine_tuned/select_config.py` compares the runs. The rest of this bullet describes `fit`, which the loop replaces.
+  - **Optimiser (decided Dec 12, final):** AdamW with a constant learning rate (no schedule), weight decay at the `torch.optim.AdamW` default (0.01), and no gradient clipping. `fit` differs on all three: its learning rate falls linearly to zero, it uses no weight decay, and it clips gradients at norm 1.0. The constant rate is what makes the refit sound: a model kept at step N of a longer run has followed the same recipe as a fresh run of N steps, which would not hold with a rate that depends on the run's length.
+  - **The loop:** each step takes one batch, computes the loss, backpropagates and updates the adapters. Every `--check-every` steps it scores the model on the validation days, records the mean training loss since the last check, and keeps the model if its validation MAE (washers and dryers averaged) is the best so far. The step count chosen for a run is the step of its kept model.
+  - **Refit with the loop:** `fine_tune.py --all-training-days`, with `--steps` and `--check-every` both set to the chosen step count, so that the model at the last step is the one kept. The validation MAE printed by that run is not a held-out score.
+  - `Chronos2Pipeline.fit` from `chronos-forecasting`, with `finetune_mode="lora"`. The default mode is `"full"`, so LoRA must be requested. The settings to search are `learning_rate` (default 1e-6; the docstring suggests about 1e-5 for LoRA) and `num_steps` (default 1000). `batch_size` (default 256) counts every series in a batch, covariates included. `fit` returns a new pipeline and saves a checkpoint under `output_dir`.
 - **`min_past`:** the least history a training window must have. It defaults to the prediction length (143 steps, about one day), which is a reasonable floor; training windows near the start of a hall's series simply get a shorter context.
 - **Training windows:** `fit` draws them itself, at a random position in each series passed in, with the following `prediction_length` steps as the target. Two consequences:
   - Training origins fall on any 10-minute mark and targets run past midnight, unlike the scored protocol, which stops at 23:50.
@@ -264,11 +288,14 @@ Chronos-2 standardises every series it is given, covariates included, by that se
 
 ## Test evaluation and reporting
 
+- **Layout (decided Dec 12): one folder per candidate under `models/`:** `chronos2_zero_shot/`, `chronos2_fine_tuned/` and `temporal_cnn/`. A candidate's scripts live in its folder and are named for what they do, not by plan step. `scripts/` holds only the step 3 Chronos-2 check of hardware limits and timings; the SARIMA scripts were removed on Dec 12.
+- **Output format (decided Dec 12): the same as Matt's scripts.** Every evaluation script writes a folder `<script> output/` next to itself with its log, CSV tables and charts, using `src/josephs_stuff/report.py`. The tables and charts are those of Matt's `meta_eval.py` and `recursive_eval.py`. These files are committed and are the record of a run. Do not write results up by hand in markdown files.
+
 The test days are scored once per model, after every configuration is frozen in a commit.
 
 - **If something breaks:** fix bugs, not hyperparameters, and note the fix.
 - **Main table (all halls):** one row per model with washers MAE, dryers MAE, inputs used, context length, tuning trials, training time, and seed spread for the CNN. Includes both baselines and Matt's stacked trees.
-- **Bousfield table:** the same columns restricted to Bousfield, so SARIMA is compared like for like. Matt's stacked trees score 1.75 / 1.61 there and hold last value 2.36 / 2.28. This table also has a by-horizon view; the stacked trees' row in it uses the numbers Matt is providing, with his pooled 1.75 / 1.61 as a marked placeholder until then. The placeholder must be replaced before the final write-up.
+- **Bousfield table:** the same columns restricted to Bousfield, so SARIMA is compared like for like. Matt's stacked trees score 1.75 / 1.61 there and hold last value 2.36 / 2.28. This table also has a by-horizon view; the stacked trees' row in it uses the numbers Matt is providing, with his pooled 1.75 / 1.61 as a marked placeholder until then. The placeholder must be replaced before the final write-up. (With SARIMA dropped on Dec 12 this table is no longer required for a like-for-like comparison; keep it only if it is cheap.)
 - **By horizon:** MAE at 10 min, 30 min, 1 h, 2 h, 3 h, 6 h and 12 h for each model, beside the reference tables above.
 - **Split by history:** MAE for the 3 long-history halls versus the 14 short-history halls, beside the reference figures above.
 - **Plot:** forecasts against actuals for a few representative test days.
@@ -282,7 +309,7 @@ The test days are scored once per model, after every configuration is frozen in 
 - **Training-grid difference.** Matt's trees train on every minute; the new models train on 10-minute marks.
 - **Loss difference for fine-tuned Chronos-2.** It is trained with Chronos-2's own quantile loss across 21 quantile levels, not Matt's capacity-weighted absolute error. Large halls therefore do not count for more during its training, although they still dominate the pooled MAE it is scored on. The CNN matches Matt's loss.
 - **Hall weighting in Chronos-2 fine-tuning.** The library draws each training window from a hall picked at random, so all 17 halls are drawn equally often. The 14 newer halls weigh far more in fine-tuning than their share of the data, while the three long-history halls supply 62% of the scored points.
-- **SARIMA covers one hall.** Its row in the main table is not comparable; use the Bousfield table.
+- **SARIMA is not in the comparison.** It was dropped on Dec 12 because its search would not finish before the deadline. Say so in the write-up, with the measured training time.
 - **Bousfield's washer data has a five-week gap** from about Aug 24 to Sep 27, 2026 (see "The data and Matt's setup"). The dataset shows every washer free in that stretch. It is left in as it is, so it affects the Bousfield washer results of every model, Matt's included, and must be stated in the write-up.
 - **The pooled MAE is dominated by three halls.** Bousfield, FAR and Orchard Downs supply 62% of scored test points. A model can win overall while losing on the 14 newer halls, which is why the split by history is reported.
 - **Selection is driven by the same three halls.** The 14 newer halls have only 6 to 9 validation days each.
@@ -350,13 +377,13 @@ All training runs locally on one laptop (RTX 5070 Ti, 12 GB). The target finish 
 - [x] 1. Copy the rebuilt datasets into the project folder. Build one shared loader (10-minute grid, day split from `matt_day_split.csv`) and one shared rest-of-day scoring function.
 - [x] 2. Reproduce hold last value (3.048 / 3.332) and typical day (2.952 / 3.234) on test days, with 9,997 origins. Stop if they do not match. (Done Dec 10: all match.)
 - [x] 3. Resolve the "check in code or docs" questions and report the answers. (Done Dec 10; results are in `setup-test-results.md`.)
-- [x] 4. Run Chronos-2 zero-shot on validation days at each of the four candidate context lengths and take the one with the lowest error. It exercises the whole pipeline. The per-length results are kept for the comparison with the fine-tuned model. (Done Dec 10: 8,192 steps chosen, validation MAE 1.872 / 1.845; see `step4-zero-shot-results.md`.)
-- [ ] 5. SARIMA on Bousfield: choose d and D, then train the 16 order combinations per series on all fit days, in the background, and score each on validation days. Start early: the runs take hours in total. Forecast from each origin with the one-pass shortcut (see `setup-test-results.md`).
+- [x] 4. Run Chronos-2 zero-shot on validation days at each of the four candidate context lengths and take the one with the lowest error. It exercises the whole pipeline. The per-length results are kept for the comparison with the fine-tuned model. (Done Dec 10: 8,192 steps chosen, validation MAE 1.872 / 1.845; see `models/chronos2_zero_shot/select_history_length output/`.)
+- [x] 5. SARIMA on Bousfield: dropped on Dec 12, not run. The search over all six settings on validation was estimated at about 24 hours of training (128 runs, 96 of them at about 15 minutes each).
 - [ ] 6. CNN: run the search, then the seed reruns of the top 3.
 - [ ] 7. Chronos-2: run the fine-tuning search at a 1-week context and at a 1-day context (about 2 hours each), and keep the better on validation.
 - [ ] 8. Freeze every chosen configuration in a commit, then refit each on all 364 training days.
 - [ ] 9. Score the test days once per model.
-  - [x] Chronos-2 zero-shot: scored early, on Dec 11, at the user's request, because it had nothing left to choose. Test MAE 1.703 washers / 1.695 dryers, against 1.953 / 1.918 for Matt's stacked trees; see `test-results.md`. Do not score it again, and do not use this number when choosing settings for the other models.
+  - [x] Chronos-2 zero-shot: scored early, on Dec 11, at the user's request, because it had nothing left to choose. Test MAE 1.703 washers / 1.695 dryers, against 1.953 / 1.918 for Matt's stacked trees; see `models/chronos2_zero_shot/test_eval output/`. Do not score it again, and do not use this number when choosing settings for the other models.
 - [ ] 10. Write up the tables, by-horizon errors, plots and caveats. Replace the Bousfield placeholder with Matt's by-horizon numbers first.
 
-If time runs short, drop work in this order: the 1-day fine-tuning search, extra zero-shot context lengths, the CNN seed reruns, then the SARIMA grid (fall back to one hand-picked order).
+If time runs short, drop work in this order: the 1-day fine-tuning search, then the CNN seed reruns. (SARIMA is already dropped.)

@@ -1,0 +1,140 @@
+==== started 2026-12-12 11:46:02 ====
+model: amazon/chronos-2, zero-shot (no training); history lengths tried: 1 day (144 steps), 1 week (1008 steps), 4 weeks (4032 steps), maximum (57 days) (8192 steps)
+55 validation days -> 6164 forecasts (15341 start points dropped: without the history Matt's trees need); up to 143 steps of 10 minutes
+leak test: 3 forecasts from one start time, all later data replaced: largest change in a forecast 0 machines
+    Chronos-2, 1 day history             loaded from validation_ctx144.npz (forecast 2026-12-10 20:42)
+    Chronos-2, 1 week history            loaded from validation_ctx1008.npz (forecast 2026-12-10 20:43)
+    Chronos-2, 4 weeks history           loaded from validation_ctx4032.npz (forecast 2026-12-10 20:46)
+    Chronos-2, maximum (57 days) history loaded from validation_ctx8192.npz (forecast 2026-12-10 20:52)
+474628 scored (forecast, horizon) points per machine type
+
+---- validation MAE (machines) by history length; mean = washers and dryers averaged ----
+                                          context_steps  washers  dryers  mean
+    method                                                                    
+    Chronos-2, 1 day history                        144    2.701   2.908 2.805
+    Chronos-2, 1 week history                      1008    1.889   1.874 1.881
+    Chronos-2, 4 weeks history                     4032    1.874   1.849 1.861
+    Chronos-2, maximum (57 days) history           8192    1.872   1.845 1.859
+    Flat (last value)                                 0    3.183   3.460 3.321
+    Typical day                                       0    2.984   3.240 3.112
+    chosen: maximum (57 days) (8192 steps), the lowest mean
+
+---- washers: MAE (machines) by horizon; bias in brackets (+ = too optimistic) ----
+                                                     10 min         30 min            1 h            2 h            3 h            6 h           12 h       all
+    Chronos-2, 1 day history                  0.859 (+0.09)  1.625 (+0.26)  1.987 (+0.28)  2.163 (+0.32)  2.352 (+0.39)  2.953 (+0.46)  2.979 (+1.24)     2.701
+    Chronos-2, 1 week history                 0.830 (+0.09)  1.449 (+0.27)  1.675 (+0.29)  1.656 (+0.38)  1.671 (+0.39)  1.676 (+0.42)  2.158 (+0.51)     1.889
+    Chronos-2, 4 weeks history                0.838 (+0.14)  1.438 (+0.28)  1.643 (+0.28)  1.630 (+0.37)  1.634 (+0.37)  1.653 (+0.46)  2.155 (+0.58)     1.874
+    Chronos-2, maximum (57 days) history      0.840 (+0.17)  1.440 (+0.28)  1.641 (+0.27)  1.632 (+0.36)  1.633 (+0.36)  1.657 (+0.43)  2.162 (+0.52)     1.872
+    Flat (last value)                         0.803 (-0.02)  1.675 (+0.06)  2.156 (+0.01)  2.335 (+0.01)  2.583 (+0.04)  3.383 (+0.32)  3.974 (+1.64)     3.183
+    Typical day                               2.610 (+1.24)  2.679 (+1.32)  2.640 (+1.27)  2.577 (+1.25)  2.515 (+1.23)  2.449 (+1.14)  3.345 (+1.42)     2.984
+    Chronos-2, 1 day history                 worse than the typical day from: 240 min
+    Chronos-2, 1 week history                worse than the typical day from: never
+    Chronos-2, 4 weeks history               worse than the typical day from: never
+    Chronos-2, maximum (57 days) history     worse than the typical day from: never
+    forecasts per horizon: 10m 6164, 30m 6164, 1h 6164, 2h 5896, 3h 5628, 6h 4824, 12h 3216
+
+---- dryers: MAE (machines) by horizon; bias in brackets (+ = too optimistic) ----
+                                                     10 min         30 min            1 h            2 h            3 h            6 h           12 h       all
+    Chronos-2, 1 day history                  0.742 (+0.09)  1.292 (+0.14)  1.833 (+0.24)  2.260 (+0.29)  2.541 (+0.35)  3.298 (+0.21)  3.261 (+0.75)     2.908
+    Chronos-2, 1 week history                 0.689 (+0.09)  0.997 (+0.18)  1.342 (+0.28)  1.708 (+0.37)  1.724 (+0.40)  1.735 (+0.36)  2.065 (+0.42)     1.874
+    Chronos-2, 4 weeks history                0.686 (+0.15)  0.991 (+0.19)  1.331 (+0.27)  1.678 (+0.36)  1.693 (+0.36)  1.722 (+0.40)  2.081 (+0.51)     1.849
+    Chronos-2, maximum (57 days) history      0.704 (+0.16)  1.009 (+0.18)  1.357 (+0.25)  1.677 (+0.33)  1.695 (+0.33)  1.716 (+0.36)  2.066 (+0.44)     1.845
+    Flat (last value)                         0.736 (+0.00)  1.457 (+0.01)  2.157 (+0.03)  2.426 (+0.06)  2.728 (+0.06)  3.842 (+0.15)  4.388 (+1.07)     3.460
+    Typical day                               2.968 (+1.30)  2.988 (+1.31)  2.996 (+1.33)  2.959 (+1.32)  2.884 (+1.30)  2.695 (+1.20)  3.466 (+1.33)     3.240
+    Chronos-2, 1 day history                 worse than the typical day from: 240 min
+    Chronos-2, 1 week history                worse than the typical day from: never
+    Chronos-2, 4 weeks history               worse than the typical day from: never
+    Chronos-2, maximum (57 days) history     worse than the typical day from: never
+    forecasts per horizon: 10m 6164, 30m 6164, 1h 6164, 2h 5896, 3h 5628, 6h 4824, 12h 3216
+
+======== Chronos-2, maximum (57 days) history (chosen) in detail ========
+
+bias = mean(predicted - actual) in machines (+ = too optimistic); exact / within1 = share of points
+
+---- overall (all horizons) ----
+                  n   mae  rmse  bias  exact  within1
+    kind                                             
+    washers  474628 1.872 3.162 0.456  0.420    0.585
+    dryers   474628 1.845 3.133 0.389  0.420    0.596
+
+---- washers by horizon band ----
+                  n   mae  rmse  bias  exact  within1
+    band                                             
+    0-1 h     36984 1.399 2.493 0.250  0.489    0.667
+    1-3 h     71824 1.653 2.855 0.353  0.460    0.620
+    3-6 h     95676 1.651 2.914 0.421  0.469    0.629
+    6-12 h   147936 1.863 3.200 0.487  0.433    0.593
+    12-24 h  122208 2.328 3.623 0.570  0.323    0.494
+  busy rows only (actual <= 20% free):
+                n   mae  rmse  bias  exact  within1
+    band                                           
+    0-1 h     506 3.723 4.623 3.696  0.051    0.194
+    1-3 h     942 4.885 5.620 4.883  0.005    0.034
+    3-6 h    1170 5.423 6.210 5.423  0.000    0.005
+    6-12 h   2221 5.694 6.548 5.694  0.000    0.007
+    12-24 h  2948 5.504 6.310 5.500  0.000    0.002
+  by hall:
+                   cap      n   mae  mae_pct_cap   bias  within1
+    name                                                        
+    Scott            8  15939 0.868       10.855  0.059    0.772
+    GG              10  10626 1.020       10.197 -0.119    0.702
+    Clark Hall       8  14168 1.128       14.101  0.307    0.674
+    Daniels          9  10626 1.299       14.430  0.168    0.621
+    TVD              8  10626 1.377       17.208  0.296    0.595
+    Sherman         11  14168 1.389       12.630  0.143    0.622
+    Bousfield       17  97405 1.500        8.821  0.358    0.641
+    Hopkins          9  14168 1.504       16.707  0.307    0.622
+    Snyder           9  10626 1.544       17.155  0.042    0.550
+    LAR             10  14168 1.565       15.648 -0.033    0.621
+    Nugent          20  15939 1.701        8.503  0.620    0.621
+    Weston           9  10626 1.706       18.952  0.093    0.512
+    FAR             26  95634 1.707        6.565  0.350    0.616
+    Wassaja         16  15939 1.847       11.546  0.356    0.583
+    Allen           12  10626 2.110       17.586  0.164    0.437
+    ISR             28  15939 2.496        8.914  0.690    0.540
+    Orchard Downs   41  97405 3.015        7.354  1.065    0.449
+
+---- dryers by horizon band ----
+                  n   mae  rmse  bias  exact  within1
+    band                                             
+    0-1 h     36984 1.048 1.873 0.192  0.519    0.738
+    1-3 h     71824 1.649 2.789 0.295  0.443    0.623
+    3-6 h     95676 1.715 2.964 0.340  0.448    0.621
+    6-12 h   147936 1.844 3.203 0.388  0.440    0.605
+    12-24 h  122208 2.304 3.632 0.545  0.331    0.509
+  busy rows only (actual <= 20% free):
+                n   mae  rmse  bias  exact  within1
+    band                                           
+    0-1 h     377 2.541 3.112 2.488  0.093    0.302
+    1-3 h     737 4.403 5.109 4.403  0.007    0.062
+    3-6 h     848 5.282 6.175 5.282  0.001    0.014
+    6-12 h   1454 5.751 6.871 5.751  0.000    0.019
+    12-24 h  2019 5.357 6.545 5.357  0.001    0.029
+  by hall:
+                   cap      n   mae  mae_pct_cap   bias  within1
+    name                                                        
+    Clark Hall       7  14168 0.571        8.163  0.221    0.869
+    Sherman          9  14168 0.721        8.016  0.145    0.793
+    Bousfield       22  97405 1.177        5.348  0.230    0.715
+    GG              12  10626 1.229       10.238 -0.126    0.630
+    Scott           10  15939 1.325       13.246  0.218    0.658
+    Hopkins         12  14168 1.460       12.170  0.183    0.646
+    Daniels         12  10626 1.535       12.793  0.235    0.550
+    TVD             12  10626 1.561       13.006  0.269    0.583
+    LAR             16  14168 1.655       10.341 -0.078    0.614
+    FAR             28  95634 1.799        6.426  0.390    0.605
+    Weston          12  10626 1.865       15.543  0.091    0.496
+    Allen           12  10626 1.900       15.834  0.184    0.499
+    Snyder          12  10626 1.999       16.657 -0.109    0.478
+    Nugent          28  15939 2.026        7.236  0.580    0.577
+    Wassaja         22  15939 2.342       10.647  0.569    0.532
+    ISR             30  15939 2.650        8.833  0.943    0.539
+    Orchard Downs   48  97405 2.941        6.126  0.778    0.442
+
+saved select_history_length output/mae_by_history_length.png
+saved select_history_length output/mae_by_horizon.png
+saved select_history_length output/bias_by_horizon.png
+saved select_history_length output/by_hall.png
+saved select_history_length output/start_hour_heatmap.png
+saved select_history_length output/example_forecast.png
+==== finished 2026-12-12 11:46:19 ====
