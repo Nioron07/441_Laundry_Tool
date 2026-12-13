@@ -24,7 +24,7 @@ DATA_DIR = PROJECT / "data"
 V2_CSV = DATA_DIR / "machine_counts_per_minute_v2.csv"
 CACHE = DATA_DIR / "grid_cache.npz"
 SPLIT_CSV = PROJECT / "matt_day_split.csv"
-CAPACITY_CSV = PROJECT.parent / "matts stuff" / "models" / "hall_capacity.csv"
+CAPACITY_CSV = PROJECT.parent / "matts_stuff" / "models" / "hall_capacity.csv"
 
 LONG_HISTORY_HALLS = (1, 5, 11)   # Bousfield, FAR, Orchard Downs
 BOUSFIELD = 1

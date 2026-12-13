@@ -44,7 +44,7 @@ warnings.filterwarnings("ignore")
 SMOKE = "--smoke" in sys.argv
 CHRONOS, ZERO, MATT = "Temporal CNN", "Chronos-2 zero-shot", "Matt's stacked trees"
 ZERO_DIR = D.PROJECT / "models" / "chronos2_zero_shot" / "test_eval output"
-MATT_DIR = D.PROJECT.parent / "matts stuff" / "models"
+MATT_DIR = D.PROJECT.parent / "matts_stuff" / "models"
 
 rep = R.Report(__file__, SMOKE)
 log = rep.log
@@ -92,7 +92,7 @@ res = pd.concat(curves, ignore_index=True)
 rep.csv(res, "mae_by_horizon.csv", index=False)
 if not SMOKE:
     log("%s: from %s" % (ZERO, "models/chronos2_zero_shot/test_eval output/mae_by_horizon.csv (scored on Dec 11, not scored again)"))
-    log("%s: from %s" % (MATT, "matts stuff/models/recursive_eval output/mae_by_horizon.csv (his chosen iteration)"))
+    log("%s: from %s" % (MATT, "matts_stuff/models/recursive_eval output/mae_by_horizon.csv (his chosen iteration)"))
 R.log_methods(rep, res, METHODS)
 
 # ---- the CNN in detail (Matt's meta_eval tables) --------------------------------------------
@@ -116,7 +116,7 @@ if not SMOKE:
     vs = h[["name", "cap", "n", "mae", "bias"]].join(mh[["mae", "bias"]].add_prefix("matt_"))
     vs["mae_minus_matt"] = vs["mae"] - vs["matt_mae"]
     rep.csv(vs, "vs_matt_by_hall.csv")
-    log("\n======== next to %s (matts stuff/models/meta_eval output) ========" % MATT)
+    log("\n======== next to %s (matts_stuff/models/meta_eval output) ========" % MATT)
     log("the scored points are the same as Matt's, overall and in every hall")
     log("\n---- overall ----")
     zo = pd.read_csv(ZERO_DIR / "overall.csv", index_col=0)

@@ -37,7 +37,7 @@ warnings.filterwarnings("ignore")
 SMOKE = "--smoke" in sys.argv
 CONTEXT = 8192
 CHRONOS, MATT = "Chronos-2 zero-shot", "Matt's stacked trees"
-MATT_DIR = D.PROJECT.parent / "matts stuff" / "models"
+MATT_DIR = D.PROJECT.parent / "matts_stuff" / "models"
 
 rep = R.Report(__file__, SMOKE)
 log = rep.log
@@ -67,7 +67,7 @@ METHODS += [R.FLAT, R.TYPICAL]
 res = pd.concat(curves, ignore_index=True)
 rep.csv(res, "mae_by_horizon.csv", index=False)
 if not SMOKE:
-    log("%s: from %s" % (MATT, "matts stuff/models/recursive_eval output/mae_by_horizon.csv (his chosen iteration)"))
+    log("%s: from %s" % (MATT, "matts_stuff/models/recursive_eval output/mae_by_horizon.csv (his chosen iteration)"))
 R.log_methods(rep, res, METHODS)
 
 # ---- Chronos-2 in detail (Matt's meta_eval tables) --------------------------------------------
@@ -91,7 +91,7 @@ if not SMOKE:
     vs = h[["name", "cap", "n", "mae", "bias"]].join(mh[["mae", "bias"]].add_prefix("matt_"))
     vs["mae_minus_matt"] = vs["mae"] - vs["matt_mae"]
     rep.csv(vs, "vs_matt_by_hall.csv")
-    log("\n======== next to %s (matts stuff/models/meta_eval output) ========" % MATT)
+    log("\n======== next to %s (matts_stuff/models/meta_eval output) ========" % MATT)
     log("the scored points are the same as Matt's, overall and in every hall")
     log("\n---- overall ----")
     both = pd.concat({CHRONOS: T["overall"], MATT: mo.reindex(T["overall"].index)}, names=["method"]).swaplevel().sort_index(level=0, sort_remaining=False)

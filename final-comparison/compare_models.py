@@ -56,7 +56,7 @@ from josephs_stuff.protocol import make_origins, score
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
 JOE = REPO / "josephs stuff" / "models"
-MATT = REPO / "matts stuff" / "models"
+MATT = REPO / "matts_stuff" / "models"
 KINDS = D.KINDS
 M = R.METRICS                                           # n, mae, rmse, bias, exact, within1
 EXPECT = {"validation": (6164, 474628), "test": (9997, 769319)}
