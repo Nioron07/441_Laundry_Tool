@@ -1,0 +1,436 @@
+==== started 2026-12-12 23:02:08 ====
+data: 17 halls, 455 days: fit 309 / validation 55 / test 91
+checks passed: 111 (origins, Matt's CSVs reproduced, same points for every model, tables consistent)
+
+==== the models ====
+  Temporal CNN                         [Joseph] Temporal CNN: dilated causal convolutions with residual blocks; one network for both machine types and all halls
+                                         test row: one model: seed 4, the seed with the median test MAE of 5 (trained on all 364 training days); mean of the 5 seeds: washers 1.719, dryers 1.700
+                                         validation row: one model: trial_002_seed2, the run with the median validation MAE of the chosen configuration's 3 seed reruns (trained on the 309 fit days); mean of the 3: washers 1.841, dryers 1.800
+  Chronos-2 zero-shot                  [Joseph] Chronos-2 (amazon/chronos-2) as downloaded, no training on this data; 8,192 steps of history
+                                         test row: scored once on the test days, at the history length chosen on the validation days
+                                         validation row: the history length that was chosen (the model's maximum)
+  Chronos-2 fine-tuned                 [Joseph] Chronos-2 with LoRA adapters trained on this data
+                                         test row: one model: the chosen configuration trained again on all 364 training days
+                                         validation row: one model: the chosen run of the search, trained on the 309 fit days, at the step it was kept at
+  Stacked trees, final                 [Matt] Matt's final model (final_model.py): general and busy XGBoost models, typical day, and an XGBoost meta-model; every choice on the shared split
+                                         test row: one stack per machine type: the chosen configuration trained again on all 364 training days
+                                         validation row: one stack per machine type: the selection models, trained on the 309 fit days
+  Stacked trees, earlier               [Matt] Matt's earlier stacked model (stack_gb.py, scored by meta_eval.py): same recipe, meta-model round chosen on 72 days of its own
+                                         test row: one stack per machine type, trained on all 364 training days; this is the model Joseph's per-model test reports show as Matt's stacked trees
+                                         validation row: none (not scored on these days)
+  XGBoost                              [Matt] Matt's XGBoost general model (blend_gb.py), stepping 10 minutes at a time on its own predictions
+                                         test row: the saved model, trained on all 364 training days
+                                         validation row: trained again in final_rescore.py on the 309 fit days
+  Random forest                        [Matt] Matt's random forest (settings from grid_rf_depth10.py, retrained in final_rescore.py), stepping on its own predictions
+                                         test row: trained in final_rescore.py on all 364 training days
+                                         validation row: trained again in final_rescore.py on the 309 fit days
+  XGBoost soft blend                   [Matt] Matt's blend_gb soft blend (busy classifier + busy regressor), stepping on its own predictions
+                                         test row: trained on all 364 training days
+                                         validation row: none (not scored on these days)
+  XGBoost with typical-day inputs      [Matt] The general base model of Matt's earlier stacked trees alone (with typical-day inputs)
+                                         test row: trained on all 364 training days
+                                         validation row: none (not scored on these days)
+  Stacked trees, earlier, round 1      [Matt] Matt's earlier stacked trees with the meta-model after 1 of 6 rounds (round 6 is the row 'Stacked trees, earlier')
+                                         test row: trained on all 364 training days
+                                         validation row: none (not scored on these days)
+  Stacked trees, earlier, round 2      [Matt] Matt's earlier stacked trees with the meta-model after 2 of 6 rounds (round 6 is the row 'Stacked trees, earlier')
+                                         test row: trained on all 364 training days
+                                         validation row: none (not scored on these days)
+  Stacked trees, earlier, round 3      [Matt] Matt's earlier stacked trees with the meta-model after 3 of 6 rounds (round 6 is the row 'Stacked trees, earlier')
+                                         test row: trained on all 364 training days
+                                         validation row: none (not scored on these days)
+  Stacked trees, earlier, round 4      [Matt] Matt's earlier stacked trees with the meta-model after 4 of 6 rounds (round 6 is the row 'Stacked trees, earlier')
+                                         test row: trained on all 364 training days
+                                         validation row: none (not scored on these days)
+  Stacked trees, earlier, round 5      [Matt] Matt's earlier stacked trees with the meta-model after 5 of 6 rounds (round 6 is the row 'Stacked trees, earlier')
+                                         test row: trained on all 364 training days
+                                         validation row: none (not scored on these days)
+  Hold last value                      [baseline] The count at the origin, held for the rest of the day
+                                         test row: no training
+                                         validation row: no training
+  Typical day                          [baseline] Median count for that hall, weekday and hour on the training days
+                                         test row: from the 364 training days
+                                         validation row: from the 309 fit days
+
+
+==== test days: 9997 forecasts, 769319 scored points per machine type ====
+
+---- overall MAE in machines; minus = lower than Matt's final stacked trees ----
+                                        owner  washers  dryers  mean  washers - final  dryers - final
+    model                                                                                            
+    Temporal CNN                       Joseph    1.712   1.695 1.703           -0.279          -0.237
+    Chronos-2 zero-shot                Joseph    1.703   1.695 1.699           -0.288          -0.236
+    Chronos-2 fine-tuned               Joseph    1.649   1.622 1.636           -0.342          -0.310
+    Stacked trees, final                 Matt    1.991   1.932 1.961            0.000           0.000
+    Stacked trees, earlier               Matt    1.953   1.918 1.935           -0.038          -0.014
+    XGBoost                              Matt    2.669   2.857 2.763            0.678           0.925
+    Random forest                        Matt    2.631   2.938 2.785            0.640           1.007
+    XGBoost soft blend                   Matt    2.687   2.881 2.784            0.696           0.949
+    XGBoost with typical-day inputs      Matt    2.546   2.713 2.629            0.555           0.781
+    Stacked trees, earlier, round 1      Matt    3.431   3.537 3.484            1.440           1.605
+    Stacked trees, earlier, round 2      Matt    2.063   2.034 2.049            0.072           0.103
+    Stacked trees, earlier, round 3      Matt    1.997   1.939 1.968            0.007           0.008
+    Stacked trees, earlier, round 4      Matt    1.975   1.921 1.948           -0.016          -0.010
+    Stacked trees, earlier, round 5      Matt    1.962   1.917 1.940           -0.029          -0.014
+    Hold last value                  baseline    3.048   3.332 3.190            1.057           1.400
+    Typical day                      baseline    2.952   3.234 3.093            0.961           1.302
+
+---- overall, the other measures (bias = predicted - actual; exact / within1 = share of points) ----
+                                     washers_rmse  dryers_rmse  washers_bias  dryers_bias  washers_exact  dryers_exact  washers_within1  dryers_within1
+    model                                                                                                                                              
+    Temporal CNN                            2.974        2.924         0.364        0.284          0.450         0.436            0.620           0.624
+    Chronos-2 zero-shot                     2.965        2.924         0.323        0.264          0.462         0.450            0.616           0.624
+    Chronos-2 fine-tuned                    2.876        2.796         0.280        0.222          0.469         0.459            0.626           0.633
+    Stacked trees, final                    3.344        3.298         0.574        0.520          0.368         0.387            0.584           0.603
+    Stacked trees, earlier                  3.261        3.249         0.412        0.391          0.382         0.394            0.583           0.599
+    XGBoost                                 4.483        4.770         1.573        1.619          0.389         0.381            0.519           0.513
+    Random forest                           4.267        4.733         0.999        0.777          0.380         0.365            0.503           0.498
+    XGBoost soft blend                          -            -         1.507        1.535              -             -                -               -
+    XGBoost with typical-day inputs             -            -         1.430        1.480              -             -                -               -
+    Stacked trees, earlier, round 1             -            -        -2.155       -2.306              -             -                -               -
+    Stacked trees, earlier, round 2             -            -         0.550        0.567              -             -                -               -
+    Stacked trees, earlier, round 3             -            -         0.492        0.489              -             -                -               -
+    Stacked trees, earlier, round 4             -            -         0.488        0.481              -             -                -               -
+    Stacked trees, earlier, round 5             -            -         0.464        0.446              -             -                -               -
+    Hold last value                         4.982        5.373         0.648        0.500          0.385         0.364            0.495           0.479
+    Typical day                             4.451        4.890         1.127        1.061          0.301         0.296            0.441           0.454
+
+---- washers: MAE by horizon (time after the forecast origin) ----
+    horizon                          10 min  30 min   1 h   2 h   3 h   6 h  12 h   all
+    model                                                                              
+    Temporal CNN                      1.165   1.431 1.522 1.511 1.490 1.481 1.971 1.712
+    Chronos-2 zero-shot               0.792   1.353 1.502 1.492 1.465 1.457 1.954 1.703
+    Chronos-2 fine-tuned              0.802   1.360 1.489 1.467 1.432 1.398 1.873 1.649
+    Stacked trees, final              0.805   1.385 1.580 1.609 1.623 1.777 2.439 1.991
+    Stacked trees, earlier            0.792   1.365 1.564 1.586 1.599 1.744 2.406 1.953
+    XGBoost                           0.731   1.421 1.706 1.834 1.971 2.549 3.378 2.669
+    XGBoost soft blend                0.735   1.432 1.728 1.853 1.994 2.573 3.396 2.687
+    XGBoost with typical-day inputs   0.727   1.409 1.693 1.806 1.928 2.458 3.217 2.546
+    Stacked trees, earlier, round 1   0.849   1.518 1.877 2.082 2.230 2.937 4.859 3.431
+    Stacked trees, earlier, round 2   0.840   1.397 1.587 1.613 1.653 1.865 2.580 2.063
+    Stacked trees, earlier, round 3   0.816   1.378 1.568 1.598 1.630 1.802 2.468 1.997
+    Stacked trees, earlier, round 4   0.806   1.374 1.572 1.591 1.612 1.775 2.434 1.975
+    Stacked trees, earlier, round 5   0.795   1.372 1.569 1.596 1.606 1.759 2.415 1.962
+    Hold last value                   0.762   1.589 2.002 2.192 2.416 3.247 3.798 3.048
+    Typical day                       2.600   2.648 2.625 2.571 2.494 2.429 3.348 2.952
+
+---- dryers: MAE by horizon (time after the forecast origin) ----
+    horizon                          10 min  30 min   1 h   2 h   3 h   6 h  12 h   all
+    model                                                                              
+    Temporal CNN                      1.095   1.136 1.286 1.544 1.565 1.516 1.894 1.695
+    Chronos-2 zero-shot               0.655   0.944 1.224 1.530 1.557 1.514 1.908 1.695
+    Chronos-2 fine-tuned              0.685   0.964 1.230 1.514 1.514 1.454 1.800 1.622
+    Stacked trees, final              0.635   0.969 1.349 1.622 1.670 1.814 2.318 1.932
+    Stacked trees, earlier            0.632   0.960 1.330 1.603 1.663 1.791 2.324 1.918
+    XGBoost                           0.600   0.916 1.291 1.786 2.048 2.835 3.791 2.857
+    XGBoost soft blend                0.602   0.925 1.313 1.816 2.079 2.864 3.827 2.881
+    XGBoost with typical-day inputs   0.596   0.910 1.279 1.759 1.999 2.721 3.618 2.713
+    Stacked trees, earlier, round 1   0.666   1.018 1.513 1.997 2.204 3.107 5.039 3.537
+    Stacked trees, earlier, round 2   0.658   1.005 1.416 1.646 1.697 1.920 2.503 2.034
+    Stacked trees, earlier, round 3   0.644   0.989 1.395 1.626 1.684 1.829 2.322 1.939
+    Stacked trees, earlier, round 4   0.642   0.978 1.359 1.613 1.668 1.807 2.296 1.921
+    Stacked trees, earlier, round 5   0.637   0.975 1.357 1.617 1.672 1.794 2.293 1.917
+    Hold last value                   0.699   1.386 2.079 2.278 2.612 3.686 4.206 3.332
+    Typical day                       2.969   2.958 2.992 2.949 2.879 2.685 3.482 3.234
+
+---- washers: MAE by horizon band ----
+    band                             0-1 h  1-3 h  3-6 h  6-12 h  12-24 h
+    model                                                                
+    Temporal CNN                     1.414  1.529  1.502   1.676    2.118
+    Chronos-2 zero-shot              1.295  1.510  1.481   1.665    2.161
+    Chronos-2 fine-tuned             1.298  1.486  1.441   1.595    2.082
+    Stacked trees, final             1.344  1.642  1.726   2.118    2.446
+    Stacked trees, earlier           1.326  1.623  1.700   2.076    2.386
+    XGBoost                          1.389  1.870  2.269   3.049    3.380
+    XGBoost soft blend               1.403  1.895  2.298   3.073    3.379
+    XGBoost with typical-day inputs  1.376  1.842  2.210   2.924    3.120
+    Stacked trees, earlier, round 1  1.498  2.125  2.644   3.950    4.774
+    Stacked trees, earlier, round 2  1.352  1.653  1.773   2.233    2.544
+    Stacked trees, earlier, round 3  1.338  1.637  1.739   2.141    2.438
+    Stacked trees, earlier, round 4  1.334  1.632  1.722   2.110    2.404
+    Stacked trees, earlier, round 5  1.328  1.624  1.713   2.090    2.395
+    Hold last value                  1.576  2.243  2.849   3.690    3.346
+    Typical day                      2.631  2.591  2.472   2.792    3.833
+
+---- dryers: MAE by horizon band ----
+    band                             0-1 h  1-3 h  3-6 h  6-12 h  12-24 h
+    model                                                                
+    Temporal CNN                     1.158  1.531  1.558   1.658    2.107
+    Chronos-2 zero-shot              0.962  1.508  1.548   1.664    2.182
+    Chronos-2 fine-tuned             0.980  1.483  1.491   1.571    2.063
+    Stacked trees, final             1.021  1.612  1.750   2.077    2.362
+    Stacked trees, earlier           1.008  1.596  1.743   2.070    2.335
+    XGBoost                          0.960  1.782  2.440   3.462    3.656
+    XGBoost soft blend               0.970  1.813  2.476   3.494    3.663
+    XGBoost with typical-day inputs  0.954  1.754  2.360   3.314    3.358
+    Stacked trees, earlier, round 1  1.090  1.992  2.626   4.110    5.207
+    Stacked trees, earlier, round 2  1.065  1.640  1.814   2.240    2.484
+    Stacked trees, earlier, round 3  1.046  1.624  1.763   2.091    2.349
+    Stacked trees, earlier, round 4  1.029  1.611  1.753   2.065    2.333
+    Stacked trees, earlier, round 5  1.025  1.611  1.746   2.058    2.331
+    Hold last value                  1.464  2.330  3.157   4.226    3.543
+    Typical day                      2.968  2.948  2.779   2.949    4.183
+
+---- washers: MAE by group of halls (long history: Bousfield, FAR, Orchard Downs) ----
+    group                   3 long-history halls  14 short-history halls
+    model                                                               
+    Temporal CNN                           2.061                   1.130
+    Chronos-2 zero-shot                    2.015                   1.183
+    Chronos-2 fine-tuned                   1.972                   1.112
+    Stacked trees, final                   2.318                   1.446
+    Stacked trees, earlier                 2.316                   1.348
+    XGBoost                                3.087                   1.974
+    Random forest                          3.013                   1.995
+    Hold last value                        3.566                   2.186
+    Typical day                            3.286                   2.396
+
+---- dryers: MAE by group of halls (long history: Bousfield, FAR, Orchard Downs) ----
+    group                   3 long-history halls  14 short-history halls
+    model                                                               
+    Temporal CNN                           2.031                   1.136
+    Chronos-2 zero-shot                    1.977                   1.226
+    Chronos-2 fine-tuned                   1.921                   1.124
+    Stacked trees, final                   2.242                   1.415
+    Stacked trees, earlier                 2.251                   1.362
+    XGBoost                                3.246                   2.209
+    Random forest                          3.327                   2.291
+    Hold last value                        3.847                   2.474
+    Typical day                            3.527                   2.744
+
+---- halls where a model's MAE is lower than Matt's final stacked trees (of 17) ----
+                                    halls_with_lower_mae_than_matt_final  halls halls_where_matt_final_is_lower_or_equal
+    model                  kind                                                                                         
+    Temporal CNN           washers                                    15     17                              Daniels, GG
+                           dryers                                     16     17                                       GG
+    Chronos-2 zero-shot    washers                                    14     17                      Snyder, TVD, Weston
+                           dryers                                     13     17                  GG, Snyder, TVD, Weston
+    Chronos-2 fine-tuned   washers                                    17     17                                         
+                           dryers                                     17     17                                         
+    Stacked trees, earlier washers                                    13     17           Allen, Bousfield, Daniels, FAR
+                           dryers                                     12     17         Bousfield, FAR, GG, Sherman, TVD
+
+---- washers: MAE by hall ----
+    model          cap       n          group  Temporal CNN  Chronos-2 zero-shot  Chronos-2 fine-tuned  Stacked trees, final  Stacked trees, earlier  Hold last value  Typical day
+    hall                                                                                                                                                                          
+    Orchard Downs   41  160750   long history         2.937                2.834                 2.839                 3.141                   3.126            4.737        3.368
+    Bousfield       17  160506   long history         1.536                1.467                 1.427                 1.738                   1.747            2.360        2.114
+    FAR             26  159390   long history         1.705                1.742                 1.647                 2.073                   2.073            3.598        4.383
+    Nugent          20   30107  short history         0.982                1.095                 0.963                 1.388                   1.273            1.925        2.319
+    Wassaja         16   28336  short history         0.832                0.942                 0.858                 1.343                   1.159            1.983        2.783
+    ISR             28   28336  short history         1.397                1.522                 1.361                 1.957                   1.781            3.149        5.143
+    Scott            8   28336  short history         0.523                0.525                 0.497                 0.827                   0.636            1.110        1.729
+    Hopkins          9   23023  short history         1.065                1.044                 1.002                 1.580                   1.449            2.099        2.875
+    Clark Hall       8   23023  short history         0.933                0.933                 0.916                 1.168                   1.071            1.463        1.581
+    LAR             10   23023  short history         1.128                1.183                 1.097                 1.806                   1.649            2.231        2.897
+    Sherman         11   19481  short history         1.252                1.299                 1.221                 1.492                   1.468            2.037        2.348
+    Allen           12   14168  short history         1.810                1.929                 1.881                 1.971                   1.983            3.606        2.136
+    Daniels          9   14168  short history         1.131                1.067                 1.106                 1.108                   1.153            1.832        1.179
+    GG              10   14168  short history         1.295                1.248                 1.248                 1.263                   1.247            1.891        1.359
+    Snyder           9   14168  short history         1.590                1.663                 1.553                 1.597                   1.592            2.867        1.699
+    TVD              8   14168  short history         1.261                1.328                 1.255                 1.271                   1.255            2.490        1.329
+    Weston           9   14168  short history         1.548                1.643                 1.557                 1.593                   1.577            3.061        1.708
+
+---- dryers: MAE by hall ----
+    model          cap       n          group  Temporal CNN  Chronos-2 zero-shot  Chronos-2 fine-tuned  Stacked trees, final  Stacked trees, earlier  Hold last value  Typical day
+    hall                                                                                                                                                                          
+    Orchard Downs   48  160750   long history         2.969                2.854                 2.842                 3.105                   3.094            5.278        3.373
+    Bousfield       22  160506   long history         1.406                1.329                 1.300                 1.604                   1.608            2.280        2.002
+    FAR             28  159390   long history         1.715                1.746                 1.619                 2.013                   2.049            3.982        5.220
+    Nugent          28   30107  short history         1.053                1.232                 1.053                 1.442                   1.386            2.366        3.223
+    Wassaja         22   28336  short history         1.002                1.159                 1.023                 1.424                   1.410            2.535        3.706
+    ISR             30   28336  short history         1.412                1.571                 1.387                 1.850                   1.844            3.668        6.326
+    Scott           10   28336  short history         0.793                0.772                 0.760                 1.162                   0.977            1.702        2.725
+    Hopkins         12   23023  short history         0.934                1.014                 0.889                 1.417                   1.350            2.117        2.993
+    Clark Hall       7   23023  short history         0.498                0.546                 0.511                 0.589                   0.534            0.790        0.731
+    LAR             16   23023  short history         1.279                1.504                 1.345                 2.026                   1.873            2.950        3.610
+    Sherman          9   19481  short history         0.671                0.631                 0.559                 0.718                   0.718            0.934        1.029
+    Allen           12   14168  short history         1.587                1.732                 1.651                 1.767                   1.703            3.661        1.801
+    Daniels         12   14168  short history         1.236                1.148                 1.226                 1.260                   1.250            2.146        1.348
+    GG              12   14168  short history         1.442                1.389                 1.352                 1.355                   1.378            2.215        1.280
+    Snyder          12   14168  short history         1.862                1.961                 1.815                 1.901                   1.836            3.699        2.112
+    TVD             12   14168  short history         1.414                1.522                 1.397                 1.426                   1.453            3.232        1.708
+    Weston          12   14168  short history         1.623                1.754                 1.646                 1.655                   1.630            3.825        1.970
+
+
+==== validation days: 6164 forecasts, 474628 scored points per machine type ====
+    trained on the 309 fit days only; these are the numbers each model's selection looked at, so they are optimistic
+
+---- overall MAE in machines; minus = lower than Matt's final stacked trees ----
+                             owner  washers  dryers  mean  washers - final  dryers - final
+    model                                                                                 
+    Temporal CNN            Joseph    1.843   1.793 1.818           -0.241          -0.210
+    Chronos-2 zero-shot     Joseph    1.872   1.845 1.859           -0.212          -0.158
+    Chronos-2 fine-tuned    Joseph    1.754   1.709 1.731           -0.330          -0.294
+    Stacked trees, final      Matt    2.084   2.003 2.044            0.000           0.000
+    XGBoost                   Matt    2.783   2.969 2.876            0.699           0.966
+    Random forest             Matt    2.793   3.075 2.934            0.708           1.072
+    Hold last value       baseline    3.183   3.460 3.321            1.098           1.457
+    Typical day           baseline    2.984   3.240 3.112            0.900           1.237
+
+---- overall, the other measures (bias = predicted - actual; exact / within1 = share of points) ----
+                          washers_rmse  dryers_rmse  washers_bias  dryers_bias  washers_exact  dryers_exact  washers_within1  dryers_within1
+    model                                                                                                                                   
+    Temporal CNN                 3.132        3.067         0.509        0.392          0.419         0.412            0.595           0.610
+    Chronos-2 zero-shot          3.162        3.133         0.456        0.389          0.420         0.420            0.585           0.596
+    Chronos-2 fine-tuned         2.935        2.850         0.315        0.236          0.427         0.428            0.597           0.609
+    Stacked trees, final         3.423        3.375         0.738        0.739          0.346         0.369            0.566           0.586
+    XGBoost                      4.498        4.834         1.617        1.592          0.351         0.353            0.482           0.492
+    Random forest                4.368        4.837         0.998        0.815          0.342         0.334            0.472           0.475
+    Hold last value              5.037        5.457         0.716        0.479          0.346         0.335            0.462           0.455
+    Typical day                  4.516        4.960         1.382        1.392          0.295         0.300            0.445           0.450
+
+---- washers: MAE by horizon (time after the forecast origin) ----
+    horizon               10 min  30 min   1 h   2 h   3 h   6 h  12 h   all
+    model                                                                   
+    Temporal CNN           1.227   1.530 1.655 1.624 1.615 1.619 2.136 1.843
+    Chronos-2 zero-shot    0.840   1.440 1.641 1.632 1.633 1.657 2.162 1.872
+    Chronos-2 fine-tuned   0.848   1.426 1.620 1.588 1.578 1.540 1.983 1.754
+    Stacked trees, final   0.891   1.518 1.732 1.727 1.741 1.833 2.512 2.084
+    Hold last value        0.803   1.675 2.156 2.335 2.583 3.383 3.974 3.183
+    Typical day            2.610   2.679 2.640 2.577 2.515 2.449 3.345 2.984
+
+---- dryers: MAE by horizon (time after the forecast origin) ----
+    horizon               10 min  30 min   1 h   2 h   3 h   6 h  12 h   all
+    model                                                                   
+    Temporal CNN           1.206   1.167 1.361 1.647 1.649 1.637 2.030 1.793
+    Chronos-2 zero-shot    0.704   1.009 1.357 1.677 1.695 1.716 2.066 1.845
+    Chronos-2 fine-tuned   0.721   1.015 1.329 1.635 1.620 1.563 1.889 1.709
+    Stacked trees, final   0.688   1.031 1.444 1.735 1.764 1.853 2.370 2.003
+    Hold last value        0.736   1.457 2.157 2.426 2.728 3.842 4.388 3.460
+    Typical day            2.968   2.988 2.996 2.959 2.884 2.695 3.466 3.240
+
+---- washers: MAE by horizon band ----
+    band                  0-1 h  1-3 h  3-6 h  6-12 h  12-24 h
+    model                                                     
+    Temporal CNN          1.522  1.659  1.627   1.812    2.255
+    Chronos-2 zero-shot   1.399  1.653  1.651   1.863    2.328
+    Chronos-2 fine-tuned  1.390  1.608  1.554   1.703    2.168
+    Stacked trees, final  1.481  1.775  1.815   2.156    2.573
+    Hold last value       1.679  2.400  2.970   3.819    3.495
+    Typical day           2.662  2.626  2.509   2.822    3.862
+
+---- dryers: MAE by horizon band ----
+    band                  0-1 h  1-3 h  3-6 h  6-12 h  12-24 h
+    model                                                     
+    Temporal CNN          1.222  1.629  1.659   1.785    2.176
+    Chronos-2 zero-shot   1.048  1.649  1.715   1.844    2.304
+    Chronos-2 fine-tuned  1.044  1.604  1.599   1.661    2.115
+    Stacked trees, final  1.085  1.725  1.840   2.102    2.453
+    Hold last value       1.521  2.461  3.289   4.403    3.626
+    Typical day           2.986  2.965  2.801   2.957    4.166
+
+---- washers: MAE by group of halls (long history: Bousfield, FAR, Orchard Downs) ----
+    group                 3 long-history halls  14 short-history halls
+    model                                                             
+    Temporal CNN                         2.167                   1.332
+    Chronos-2 zero-shot                  2.076                   1.550
+    Chronos-2 fine-tuned                 2.018                   1.338
+    Stacked trees, final                 2.380                   1.618
+    XGBoost                              3.153                   2.200
+    Random forest                        3.150                   2.230
+    Hold last value                      3.639                   2.463
+    Typical day                          3.402                   2.327
+
+---- dryers: MAE by group of halls (long history: Bousfield, FAR, Orchard Downs) ----
+    group                 3 long-history halls  14 short-history halls
+    model                                                             
+    Temporal CNN                         2.067                   1.361
+    Chronos-2 zero-shot                  1.973                   1.643
+    Chronos-2 fine-tuned                 1.904                   1.401
+    Stacked trees, final                 2.270                   1.583
+    XGBoost                              3.290                   2.462
+    Random forest                        3.385                   2.587
+    Hold last value                      3.876                   2.804
+    Typical day                          3.617                   2.647
+
+---- halls where a model's MAE is lower than Matt's final stacked trees (of 17) ----
+                                  halls_with_lower_mae_than_matt_final  halls                            halls_where_matt_final_is_lower_or_equal
+    model                kind                                                                                                                    
+    Temporal CNN         washers                                    17     17                                                                    
+                         dryers                                     17     17                                                                    
+    Chronos-2 zero-shot  washers                                    12     17                                 Allen, Daniels, Snyder, TVD, Weston
+                         dryers                                      8     17  Allen, Daniels, Hopkins, ISR, Nugent, Snyder, TVD, Wassaja, Weston
+    Chronos-2 fine-tuned washers                                    17     17                                                                    
+                         dryers                                     16     17                                                              Snyder
+
+---- washers: MAE by hall ----
+    model          cap      n          group  Temporal CNN  Chronos-2 zero-shot  Chronos-2 fine-tuned  Stacked trees, final  Hold last value  Typical day
+    hall                                                                                                                                                 
+    Bousfield       17  97405   long history         1.541                1.500                 1.454                 1.760            2.421        2.215
+    Orchard Downs   41  97405   long history         3.200                3.015                 2.971                 3.332            4.980        3.539
+    FAR             26  95634   long history         1.752                1.707                 1.621                 2.041            3.514        4.469
+    Wassaja         16  15939  short history         1.521                1.847                 1.535                 1.851            2.834        3.229
+    ISR             28  15939  short history         1.962                2.496                 2.019                 2.511            4.079        5.516
+    Nugent          20  15939  short history         1.423                1.701                 1.367                 1.921            2.580        3.058
+    Scott            8  15939  short history         0.727                0.868                 0.697                 1.175            1.500        1.958
+    Sherman         11  14168  short history         1.219                1.389                 1.250                 1.561            1.924        1.834
+    Clark Hall       8  14168  short history         1.028                1.128                 1.085                 1.210            1.603        1.364
+    Hopkins          9  14168  short history         1.212                1.504                 1.254                 1.657            2.462        2.147
+    LAR             10  14168  short history         1.264                1.565                 1.339                 1.611            2.419        1.951
+    Allen           12  10626  short history         1.975                2.110                 1.912                 2.074            3.670        2.379
+    Daniels          9  10626  short history         1.157                1.299                 1.127                 1.244            1.873        1.298
+    GG              10  10626  short history         1.013                1.020                 1.015                 1.066            1.378        1.400
+    Snyder           9  10626  short history         1.407                1.544                 1.405                 1.468            2.651        1.630
+    TVD              8  10626  short history         1.207                1.377                 1.159                 1.353            2.457        1.462
+    Weston           9  10626  short history         1.582                1.706                 1.581                 1.608            2.961        1.794
+
+---- dryers: MAE by hall ----
+    model          cap      n          group  Temporal CNN  Chronos-2 zero-shot  Chronos-2 fine-tuned  Stacked trees, final  Hold last value  Typical day
+    hall                                                                                                                                                 
+    Bousfield       22  97405   long history         1.258                1.177                 1.159                 1.451            2.052        1.956
+    Orchard Downs   48  97405   long history         3.078                2.941                 2.843                 3.243            5.486        3.506
+    FAR             28  95634   long history         1.860                1.799                 1.707                 2.112            4.095        5.420
+    Wassaja         22  15939  short history         1.875                2.342                 1.951                 2.232            3.621        4.379
+    ISR             30  15939  short history         1.949                2.650                 2.101                 2.380            4.647        6.896
+    Nugent          28  15939  short history         1.607                2.026                 1.669                 1.941            3.187        3.986
+    Scott           10  15939  short history         1.028                1.325                 1.061                 1.506            2.252        2.849
+    Sherman          9  14168  short history         0.646                0.721                 0.643                 0.789            0.953        0.916
+    Clark Hall       7  14168  short history         0.502                0.571                 0.538                 0.645            0.866        0.724
+    Hopkins         12  14168  short history         1.095                1.460                 1.154                 1.408            2.537        2.106
+    LAR             16  14168  short history         1.505                1.655                 1.575                 1.762            3.054        2.345
+    Allen           12  10626  short history         1.665                1.900                 1.558                 1.781            3.708        2.104
+    Daniels         12  10626  short history         1.394                1.535                 1.374                 1.414            2.232        1.582
+    GG              12  10626  short history         1.215                1.229                 1.253                 1.275            1.864        1.567
+    Snyder          12  10626  short history         1.586                1.999                 1.784                 1.588            3.577        1.793
+    TVD             12  10626  short history         1.338                1.561                 1.287                 1.398            3.064        1.729
+    Weston          12  10626  short history         1.714                1.865                 1.641                 1.759            3.712        1.816
+
+
+==== temporal CNN: every seed (the rows above are one seed each) ====
+                                seed             trained_on  washers  dryers  mean  row_in_the_tables
+    split      run                                                                                   
+    test       final_seed1         1  all 364 training days    1.716   1.699 1.707              False
+               final_seed2         2  all 364 training days    1.707   1.691 1.699              False
+               final_seed3         3  all 364 training days    1.749   1.735 1.742              False
+               final_seed4         4  all 364 training days    1.712   1.695 1.703               True
+               final_seed5         5  all 364 training days    1.711   1.682 1.696              False
+    validation trial_002_seed3     3       the 309 fit days    1.831   1.802 1.817              False
+               trial_002_seed2     2       the 309 fit days    1.843   1.793 1.818               True
+               trial_002_seed1     1       the 309 fit days    1.847   1.805 1.826              False
+    test: mean of 5 seeds: washers 1.719 (sd 0.017), dryers 1.700 (sd 0.020)
+    validation: mean of 3 seeds: washers 1.841 (sd 0.008), dryers 1.800 (sd 0.006)
+
+
+==== not part of the comparison: Matt's next-10-minutes test ====
+    every minute of the days, predicting the count now from real data up to 10 minutes ago. None of Joseph's models
+    was scored on it, and it is not the 10-minute row of the tables above (those start only on the hour).
+    kind                                         washers  dryers
+    split      model                                            
+    test       Hold last value / 10 minutes ago    0.767   0.694
+               Random forest                       0.783   0.635
+               Stacked XGBoost (final)             0.826   0.645
+               Typical day                         2.675   3.017
+               XGBoost                             0.738   0.592
+    validation Hold last value / 10 minutes ago    0.818   0.727
+               Random forest                       0.834   0.668
+               Stacked XGBoost (final)             0.909   0.688
+               Typical day                         2.714   3.036
+               XGBoost                             0.791   0.621
+
+saved output/test_mae_by_horizon.png
+saved output/test_overall_mae.png
+saved output/test_mae_by_hall.png
+saved output/validation_mae_by_horizon.png
+saved output/validation_overall_mae.png
+saved output/validation_mae_by_hall.png
+==== finished 2026-12-12 23:02:16 ====

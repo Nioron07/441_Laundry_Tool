@@ -6,7 +6,7 @@ This folder compares three forecasting models against Matt's tree models on wash
 - **The plan the work followed,** with Matt's setup and all reference numbers: [forecasting-comparison-plan.md](forecasting-comparison-plan.md).
 - **The early checks of hardware limits and timings:** [setup-test-results.md](setup-test-results.md).
 
-**Status (Dec 12, 2026):** all three models have had their settings chosen on the validation days, been trained again on all training days, and been scored once on the test days. The results are in each model's output folders, listed below.
+**Status (Dec 12, 2026):** all three models have had their settings chosen on the validation days, been trained again on all training days, and been scored once on the test days. The results are in each model's output folders, listed below. All of them are set side by side with every model of Matt's that has rest-of-day results, his final stacked trees included, in [`../final-comparison/output/`](../final-comparison/output/).
 
 **Where things live.** Each candidate model has its own folder under `models/`, holding its scripts. Every script writes its own results, in the same form as Matt's scripts: a folder named `<script> output/` next to the script, with the log, the tables as CSV files and the charts. Those files are the record of a run; nothing in them is typed in by hand.
 
@@ -31,6 +31,9 @@ Code shared by every candidate (loader, scoring, baselines, reporting) is in `sr
 | `models/chronos2_fine_tuned/fine_tune.py` | None in git; each run writes to `runs/chronos2_fine_tuned/<name>/` | One fine-tuning run with one set of settings. Its training loop is written by hand; the pieces around it are in `src/josephs_stuff/chronos_tune.py` |
 | `models/chronos2_fine_tuned/select_config.py` | [`select_config output/`](models/chronos2_fine_tuned/select_config%20output/) | Validation days: every fine-tuning run next to zero-shot and the baselines, and the chosen run in detail |
 | `models/chronos2_fine_tuned/test_eval.py` | [`test_eval output/`](models/chronos2_fine_tuned/test_eval%20output/) | Test days: Chronos-2 fine-tuned next to zero-shot, Matt's stacked trees and the two baselines |
+| `../final-comparison/compare_models.py` | [`../final-comparison/output/`](../final-comparison/output/) | Test and validation days: our three models, Matt's final stacked trees, his other models with rest-of-day results, and the two baselines, in one set of tables and charts. It reads saved results only; no model is run |
+
+In the three `test_eval output/` folders, "Matt's stacked trees" is his earlier stacked model (`stack_gb.py`, test MAE 1.953 washers / 1.918 dryers), which was his latest when those reports were written. His final model (`final_model.py`, 1.991 / 1.932) is compared in `../final-comparison/output/`.
 
 The tables and charts follow Matt's `meta_eval.py` and `recursive_eval.py`: MAE, RMSE, bias, exactly right and within one machine; overall, by horizon, by horizon band, busy rows, by hall, and by forecast start hour. The shared code is `src/josephs_stuff/report.py`.
 
