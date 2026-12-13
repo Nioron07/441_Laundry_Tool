@@ -1,0 +1,7 @@
+model,kind,halls_with_lower_mae_than_matt_final,halls,halls_where_matt_final_is_lower_or_equal
+Temporal CNN,washers,17,17,
+Temporal CNN,dryers,17,17,
+Chronos-2 zero-shot,washers,12,17,"Allen, Daniels, Snyder, TVD, Weston"
+Chronos-2 zero-shot,dryers,8,17,"Allen, Daniels, Hopkins, ISR, Nugent, Snyder, TVD, Wassaja, Weston"
+Chronos-2 fine-tuned,washers,17,17,
+Chronos-2 fine-tuned,dryers,16,17,Snyder
