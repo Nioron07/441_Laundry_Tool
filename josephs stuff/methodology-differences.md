@@ -40,11 +40,17 @@ Everything in this list is identical for Matt's stacked trees and all three mode
 
 For our three models, the test days were scored once each, after the model's settings had been chosen. For the temporal CNN and fine-tuned Chronos-2 the chosen settings were committed before the scoring.
 
-Two checks support this. Matt's two model-free baselines (hold the last value, and the typical day) were reproduced from this folder's loader and scoring to three decimals. Matt's own numbers in every comparison are read from his output folders and were not rerun.
+Three checks support this.
+
+- Matt's two model-free baselines (hold the last value, and the typical day) were reproduced from this folder's loader and scoring to three decimals.
+- The day list this folder's models read was compared with the split drawn by Matt's code, and with the day list his final model saved. All 455 days are in the same set.
+- Matt rescored his final model's saved forecasts with this folder's loader and scoring. He reports that all 336 numbers agree with his own, with identical origin and point counts (`matts stuff/models/final_model output/comparison_with_joseph.md`).
+
+Matt's numbers in every comparison are taken from his own output folders; his models were not run here.
 
 ## 2. Matt's stacked trees, in brief
 
-This is the method the differences below are measured against. It was read from `matts stuff/models/stack_gb.py`, `stack_features.py`, `recursion.py`, `grid_gb_mae.py` and their logs.
+This is the method the differences below are measured against: Matt's final model, `matts stuff/models/final_model.py`. It was read from that script, `stack_features.py`, `recursion.py`, `grid_gb_mae.py` and their logs.
 
 - **Models:** one stack per machine type. A stack is a general XGBoost model, a second XGBoost model trained only on busy rows (30% or fewer machines free), the typical-day value, and an XGBoost meta-model that combines the three. The meta-model starts from the general model's prediction and learns corrections to it.
 - **Inputs of the two base models (20):**
@@ -55,16 +61,21 @@ This is the method the differences below are measured against. It was read from 
   - Two values derived from those: the 10-minute lag minus the typical value, and the 10-minute lag minus the 30-minute lag.
 - **Inputs of the meta-model (11):** the three base predictions, the horizon, hour, weekday, hall, capacity, and three values describing the state at the origin.
 - **How a forecast is made:** one 10-minute step at a time. From the origin the model has the real counts at the origin and the 80 minutes before it (9 values per machine type). Each step's prediction is clipped, rounded and fed back as an input to later steps. Washers and dryers step together.
-- **Training of the base models:** on every per-minute row of the training days (2,181,321 rows). Each row predicts the value at one time from real earlier values. The loss is absolute error on the fraction, with each row weighted by its hall's capacity.
-- **Training of the meta-model:** on rest-of-day forecasts made by base models that had not seen those days (5 folds of whole days), repeated for 6 rounds. The first round feeds back the general model's predictions; each later round feeds back the previous meta-model's own outputs. The loss is absolute error in machines.
+- **Training of the base models:** on every per-minute row of the days they are trained on (1,795,401 rows on the 309 fit days; 2,181,321 on all 364 training days). Each row predicts the value at one time from real earlier values. The loss is absolute error on the fraction, with each row weighted by its hall's capacity.
+- **Training of the meta-model:** on rest-of-day forecasts made by base models that had not seen those days (5 folds of whole days), repeated for 4 rounds. The first round feeds back the general model's predictions; each later round feeds back the previous meta-model's own outputs. The loss is absolute error in machines.
+- **Selection and final training:** while choices are being made, every model is trained on the 309 fit days only, and the typical-day values come from the fit days. The chosen configuration is then trained again on all 364 training days.
 - **What was chosen, and on which days:**
 
 | Choice | Chosen by | Days used |
 | --- | --- | --- |
-| Tree settings of the base models | Grid search with 3-fold cross-validation by day, on the error of single predictions from real earlier values | All 364 training days |
+| Tree settings of the base models | Taken from his earlier grid search: 3-fold cross-validation by day, on the error of single predictions from real earlier values | All 364 training days, which include the 55 validation days |
 | Number of trees in the base models | Early stopping | The 55 validation days |
-| Number of trees in the meta-model | Early stopping | 15% of the days that supply its training rows |
-| Which round of the meta-model to use | Rest-of-day MAE, per machine type | 72 days drawn separately from the 364 training days |
+| Number of trees in the meta-model | Early stopping | 15% of the fit days that supply its training rows |
+| Which round of the meta-model to use | Rest-of-day MAE, per machine type | The 55 validation days |
+
+The settings of the meta-model itself are fixed and were not searched.
+
+**An earlier version.** Matt's earlier stacked model (`stack_gb.py`, scored by `meta_eval.py`) is the same recipe. Its main difference is that it chose its meta-model round on 72 days of its own, drawn from the 364 training days, not on the 55 validation days. It scores 1.953 washers / 1.918 dryers on the test days; the final model scores 1.991 / 1.932. Our three per-model test reports were written before the final model existed, so the rows named "Matt's stacked trees" in them are the earlier model.
 
 ## 3. Differences at a glance
 
@@ -104,10 +115,10 @@ This is the method the differences below are measured against. It was read from 
 
 | | Matt's stacked trees | Temporal CNN | Chronos-2 zero-shot | Chronos-2 fine-tuned |
 | --- | --- | --- | --- | --- |
-| **Days** | Three different sets (see section 2) | The 55 validation days | The 55 validation days | The 55 validation days |
-| **Metric** | Depends on the choice (see section 2) | Rest-of-day MAE, washers and dryers averaged | Rest-of-day MAE, washers and dryers averaged | Rest-of-day MAE, washers and dryers averaged |
+| **Days** | The 55 validation days for two of its four choices (see section 2) | The 55 validation days | The 55 validation days | The 55 validation days |
+| **Metric** | Rest-of-day MAE per machine type for the meta-model round; error of single predictions for the numbers of trees | Rest-of-day MAE, washers and dryers averaged | Rest-of-day MAE, washers and dryers averaged | Rest-of-day MAE, washers and dryers averaged |
 | **What was chosen** | Tree settings, numbers of trees, meta-model round | Learning rate, channels, kernel size, dropout, batch size, hall vector size, number of epochs | History length | History length, learning rate, number of steps |
-| **Size of the search** | 36 grid combinations and a second stage | 85 random trials, then 3 more seeds for the best 3 | 4 history lengths | 6 runs (2 history lengths by 3 learning rates), each checked at 12 step counts |
+| **Size of the search** | 4 meta-model rounds; tree settings from an earlier grid of 36 combinations and a second stage | 85 random trials, then 3 more seeds for the best 3 | 4 history lengths | 6 runs (2 history lengths by 3 learning rates), each checked at 12 step counts |
 | **Seeds in the search** | One | One per trial; three for the best 3 | Not applicable | One |
 | **Final models scored on test days** | One stack per machine type | Five (seeds 1 to 5); the mean and spread are reported | One | One |
 
@@ -264,7 +275,8 @@ Same model and inputs as zero-shot. The differences from zero-shot are the train
 
 - **Only the CNN matches Matt's 80 minutes.** Both Chronos-2 models see far more history than the trees. Where Chronos-2 beats the trees, part of that may come from the longer history and not from the model.
 - **Neither the CNN nor Chronos-2 gets the typical-day profile** that the trees get.
-- **Matt's stacked trees chose their final round on 72 days of their own,** drawn separately from the 364 training days. 67 of them are among our fit days and 5 among our validation days. None is a test day.
+- **Matt's final model chooses on the same 55 validation days as ours,** for its meta-model round and its numbers of base-model trees. Its tree settings come from an earlier grid search over all 364 training days, which include those 55 days.
+- **Matt's choices are made per machine type; ours are made on washers and dryers averaged,** because each of our models covers both machine types.
 - **Random days are not a forecast of the future.** Every model, Matt's included, trains on days that come after some test days. The result measures how well a model fills in an unseen day.
 - **The pooled MAE is dominated by three halls.** Bousfield, FAR and Orchard Downs have about 15 months of data and supply 62% of the scored test points. The other 14 halls have 8 to 17 test days each, so their scores are noisy.
 - **Selection rests on 55 days.** Small validation differences between configurations are not meaningful.
@@ -287,4 +299,4 @@ Same model and inputs as zero-shot. The differences from zero-shot are the train
 | Everything around that loop: training windows, loss, validation | [`src/josephs_stuff/chronos_tune.py`](src/josephs_stuff/chronos_tune.py) |
 | How Chronos-2 is given its inputs | [`src/josephs_stuff/chronos_io.py`](src/josephs_stuff/chronos_io.py) |
 | The shared task and scoring | [`src/josephs_stuff/protocol.py`](src/josephs_stuff/protocol.py) |
-| Matt's stacked trees | `matts stuff/models/stack_gb.py`, `stack_features.py`, `recursion.py` |
+| Matt's final stacked trees | `matts stuff/models/final_model.py`, `stack_features.py`, `recursion.py`; results in `matts stuff/models/final_model output/` |

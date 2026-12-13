@@ -2,6 +2,8 @@
 
 Revised Dec 10, 2026 (third revision). The second revision folded in the check of the plan against Matt's code, logs and data, and recorded three decisions: Bousfield is the SARIMA hall, every trained model matches Matt's setup as closely as possible, and zero-shot Chronos-2 uses a long context. This revision adds the project environment and package list, replaces AutoGluon with the `chronos-forecasting` package for fine-tuning, and records what the Chronos-2 source says about several open questions. A later Dec 10 decision, recorded throughout, gives both Chronos-2 models a long context and no hall input. A further Dec 10 decision, tentative, lets each Chronos-2 model use the context length that works best for it. The environment is installed; no model code has been written yet.
 
+**Update, Dec 12, 2026: Matt's final model.** Matt added `matts stuff/models/final_model.py`. It is his stacked trees with its choices made on this plan's split (fit 309 / validation 55 / test 91 days) and then trained again on all 364 training days. It scores 1.991 washers / 1.932 dryers on the test days and 2.084 / 2.003 on the validation days, and it is the model to compare against. The stacked-tree figures in the rest of this plan (1.953 / 1.918, and the by-horizon and by-group tables) are his earlier model, which chose its meta-model round on 72 days of its own. They are kept as written. How every model differs from his final model is in [methodology-differences.md](methodology-differences.md). All of our models are compared with his final model, and with his other models that have rest-of-day results, in [`../final-comparison/output/`](../final-comparison/output/).
+
 ## Notes for the implementing agent
 
 - Follow the "Order of work" section step by step.
@@ -317,7 +319,7 @@ The test days are scored once per model, after every configuration is frozen in 
 - **One validation set.** Selection depends on 55 days, so small validation gaps between configurations are not meaningful.
 - **Unequal tuning effort.** Trial counts differ by model; reporting them keeps this visible.
 - **Pretraining leakage.** Not a concern; the data is private.
-- **Matt's stacked model** used its own 72 validation days. His numbers are taken from his logs as they are.
+- **Matt's stacked model** used its own 72 validation days. His numbers are taken from his logs as they are. (This describes his earlier model. His final model, added Dec 12, chooses its meta-model round on the 55 validation days.)
 
 ## Open questions
 
@@ -343,7 +345,7 @@ Resolved on Dec 10 from the installed packages, the `chronos-forecasting` 2.3.2 
 
 Waiting on Matt:
 
-- [ ] **Bousfield by-horizon MAE for the stacked trees.** Joseph is asking Matt. His `meta_eval.py` already holds one row per scored point with hall, horizon and error, but summarises by horizon and by hall separately. The request is the same table grouped by machine type, hall and horizon together, saved as a CSV: one added group-by line and a rerun of the script, with no retraining. From it we use the Bousfield (hall code 1) rows at 10 min, 30 min, 1 h, 2 h, 3 h, 6 h and 12 h, 14 numbers in all. Until they arrive, any Bousfield by-horizon table shows his pooled Bousfield figure (1.75 washers / 1.61 dryers) in that row, marked as a temporary placeholder.
+- [x] **Bousfield by-horizon MAE for the stacked trees.** Joseph is asking Matt. His `meta_eval.py` already holds one row per scored point with hall, horizon and error, but summarises by horizon and by hall separately. The request is the same table grouped by machine type, hall and horizon together, saved as a CSV: one added group-by line and a rerun of the script, with no retraining. From it we use the Bousfield (hall code 1) rows at 10 min, 30 min, 1 h, 2 h, 3 h, 6 h and 12 h, 14 numbers in all. Until they arrive, any Bousfield by-horizon table shows his pooled Bousfield figure (1.75 washers / 1.61 dryers) in that row, marked as a temporary placeholder. **Resolved Dec 12:** `matts stuff/models/final_model output/by_kind_hall_horizon.csv` holds MAE by machine type, hall and horizon for his final model and both baselines, on validation and test days.
 
 Check in code or docs:
 
@@ -379,10 +381,10 @@ All training runs locally on one laptop (RTX 5070 Ti, 12 GB). The target finish 
 - [x] 3. Resolve the "check in code or docs" questions and report the answers. (Done Dec 10; results are in `setup-test-results.md`.)
 - [x] 4. Run Chronos-2 zero-shot on validation days at each of the four candidate context lengths and take the one with the lowest error. It exercises the whole pipeline. The per-length results are kept for the comparison with the fine-tuned model. (Done Dec 10: 8,192 steps chosen, validation MAE 1.872 / 1.845; see `models/chronos2_zero_shot/select_history_length output/`.)
 - [x] 5. SARIMA on Bousfield: dropped on Dec 12, not run. The search over all six settings on validation was estimated at about 24 hours of training (128 runs, 96 of them at about 15 minutes each).
-- [ ] 6. CNN: run the search, then the seed reruns of the top 3.
-- [ ] 7. Chronos-2: run the fine-tuning search at a 1-week context and at a 1-day context (about 2 hours each), and keep the better on validation.
-- [ ] 8. Freeze every chosen configuration in a commit, then refit each on all 364 training days.
-- [ ] 9. Score the test days once per model.
+- [x] 6. CNN: run the search, then the seed reruns of the top 3. (Done Dec 12: 85 trials, then 3 more seeds for the best 3; see `models/temporal_cnn/select_config output/`.)
+- [x] 7. Chronos-2: run the fine-tuning search at a 1-week context and at a 1-day context (about 2 hours each), and keep the better on validation. (Done Dec 12: six runs; 1 week at learning rate 1e-4 chosen; see `models/chronos2_fine_tuned/select_config output/`.)
+- [x] 8. Freeze every chosen configuration in a commit, then refit each on all 364 training days. (Done Dec 12.)
+- [x] 9. Score the test days once per model. (Done Dec 12 for all three; see each model's `test_eval output/`.)
   - [x] Chronos-2 zero-shot: scored early, on Dec 11, at the user's request, because it had nothing left to choose. Test MAE 1.703 washers / 1.695 dryers, against 1.953 / 1.918 for Matt's stacked trees; see `models/chronos2_zero_shot/test_eval output/`. Do not score it again, and do not use this number when choosing settings for the other models.
 - [ ] 10. Write up the tables, by-horizon errors, plots and caveats. Replace the Bousfield placeholder with Matt's by-horizon numbers first.
 
